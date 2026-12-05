@@ -1,6 +1,10 @@
 import type { ExecuteValues } from "mysql2";
 import { getMysqlPool, hasMysqlConfig } from "./_mysql.js";
 
+type ApiRequest = {
+  query?: Record<string, string | string[] | undefined>;
+};
+
 type ApiResponse = {
   setHeader: (name: string, value: string) => void;
   status: (code: number) => {
@@ -35,6 +39,20 @@ const boolValue = (value: unknown, fallback = false) => {
   );
 };
 
+const resolveSkin = (appearance: DbRow | null | undefined) => {
+  const explicitSkin = text(appearance, "skin").toLowerCase();
+  if (explicitSkin) {
+    return explicitSkin === "adviento" ? "adviento" : "default";
+  }
+
+  const themeName = text(appearance, "nombre_tema").toLowerCase();
+  if (themeName.includes("adviento")) {
+    return "adviento";
+  }
+
+  return "default";
+};
+
 const firstRow = async (sql: string, params: DbParams = []) => {
   const [rows] = await getMysqlPool().execute(sql, params);
   return (rows as DbRow[])[0] ?? null;
@@ -65,7 +83,7 @@ const getSocialUrl = (rows: DbRow[], name: string) =>
     "url",
   );
 
-export default async function handler(_req: unknown, res: ApiResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!hasMysqlConfig()) {
     res.status(503).json({
       error: "MYSQL_ENV_NOT_CONFIGURED",
@@ -74,42 +92,38 @@ export default async function handler(_req: unknown, res: ApiResponse) {
   }
 
   try {
-    const base = await firstRow(`
-      SELECT
-        e.*,
-        app.modo_mantenimiento,
-        app.mostrar_splash,
-        app.duracion_splash,
-        app.mostrar_publicidad,
-        app.mostrar_radio,
-        app.mostrar_podcast,
-        app.mostrar_santoral,
-        app.mostrar_biblia,
-        app.mostrar_lectio,
-        app.mostrar_rosario,
-        app.mostrar_eventos,
-        app.idioma,
-        app.version_app,
-        apariencia.nombre_tema,
-        apariencia.color_primario,
-        apariencia.color_secundario,
-        apariencia.color_acento,
-        apariencia.color_texto,
-        apariencia.color_fondo,
-        apariencia.color_card,
-        apariencia.color_borde,
-        apariencia.tipografia_titulos,
-        apariencia.tipografia_texto,
-        apariencia.modo
-      FROM lvj_cfg_emisora e
-      LEFT JOIN lvj_cfg_app app
-        ON app.emisora_id = e.id AND app.estado = 1
-      LEFT JOIN lvj_cfg_apariencia apariencia
-        ON apariencia.emisora_id = e.id AND apariencia.activo = 1
-      WHERE e.estado = 1
-      ORDER BY e.id ASC
-      LIMIT 1
-    `);
+    const rawEmisoraId = Array.isArray(req?.query?.emisora_id)
+      ? req.query.emisora_id[0]
+      : req?.query?.emisora_id;
+    const requestedEmisoraId = Math.max(0, Number.parseInt(String(rawEmisoraId ?? "0"), 10) || 0);
+
+    const base = await firstRow(
+      `
+        SELECT
+          e.*,
+          app.modo_mantenimiento,
+          app.mostrar_splash,
+          app.duracion_splash,
+          app.mostrar_publicidad,
+          app.mostrar_radio,
+          app.mostrar_podcast,
+          app.mostrar_santoral,
+          app.mostrar_biblia,
+          app.mostrar_lectio,
+          app.mostrar_rosario,
+          app.mostrar_eventos,
+          app.idioma,
+          app.version_app
+        FROM lvj_cfg_emisora e
+        LEFT JOIN lvj_cfg_app app
+          ON app.emisora_id = e.id AND app.estado = 1
+        WHERE e.estado = 1
+          ${requestedEmisoraId > 0 ? "AND e.id = :emisoraId" : ""}
+        ORDER BY e.id ASC
+        LIMIT 1
+      `,
+      requestedEmisoraId > 0 ? { emisoraId: requestedEmisoraId } : {},
+    );
 
     if (!base) {
       res.status(404).json({
@@ -220,14 +234,14 @@ export default async function handler(_req: unknown, res: ApiResponse) {
       mostrar_eventos: boolValue(base.mostrar_eventos, true),
       idioma: text(base, "idioma"),
       version_app: text(base, "version_app"),
-      nombre_tema: text(base, "nombre_tema"),
-      color_primario: text(base, "color_primario"),
-      color_secundario: text(base, "color_secundario"),
-      color_acento: text(base, "color_acento"),
-      color_texto: text(base, "color_texto"),
-      color_fondo: text(base, "color_fondo"),
-      color_card: text(base, "color_card"),
-      color_borde: text(base, "color_borde"),
+      nombre_tema: text(appearance, "nombre_tema"),
+      color_primario: text(appearance, "color_primario"),
+      color_secundario: text(appearance, "color_secundario"),
+      color_acento: text(appearance, "color_acento"),
+      color_texto: text(appearance, "color_texto"),
+      color_fondo: text(appearance, "color_fondo"),
+      color_card: text(appearance, "color_card"),
+      color_borde: text(appearance, "color_borde"),
       color_texto_secundario: text(appearance, "color_texto_secundario"),
       color_surface: text(appearance, "color_surface"),
       color_icono: text(appearance, "color_icono"),
@@ -258,9 +272,13 @@ export default async function handler(_req: unknown, res: ApiResponse) {
       color_advertencia: text(appearance, "color_advertencia"),
       color_error: text(appearance, "color_error"),
       color_info: text(appearance, "color_info"),
-      tipografia_titulos: text(base, "tipografia_titulos"),
-      tipografia_texto: text(base, "tipografia_texto"),
-      modo: text(base, "modo"),
+      tipografia_titulos: text(appearance, "tipografia_titulos"),
+      tipografia_texto: text(appearance, "tipografia_texto"),
+      modo: text(appearance, "modo"),
+      skin: resolveSkin(appearance),
+      hero_imagen_url: text(appearance, "hero_imagen_url"),
+      corona_imagen_url: text(appearance, "corona_imagen_url"),
+      banner_imagen_url: text(appearance, "banner_imagen_url"),
     };
 
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");

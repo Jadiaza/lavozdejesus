@@ -3,6 +3,7 @@ import bible from "@/assets/bible.jpg";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getTodayLectio } from "@/services/sheetsService";
+import { useAppTheme } from "@/features/theme/AppThemeSync";
 
 interface GospelCardProps {
   palabraHoy?: string;
@@ -36,6 +37,7 @@ export const GospelCard = ({
   className = "",
   compact: _compact,
 }: GospelCardProps) => {
+  const { isAdviento } = useAppTheme();
   const [lectioPhrase, setLectioPhrase] = useState("");
   const [lectioReference, setLectioReference] = useState("");
   const [loading, setLoading] = useState(!palabraHoy);
@@ -92,7 +94,11 @@ export const GospelCard = ({
 
   return (
     <article
-      className={`relative overflow-hidden rounded-2xl gold-border bg-card shadow-deep ${className}`}
+      className={`relative overflow-hidden rounded-2xl ${
+        isAdviento
+          ? "border border-[#E2BB5E]/48 bg-[#280E42] shadow-[0_14px_34px_rgba(10,3,20,0.5)]"
+          : "gold-border bg-card shadow-deep"
+      } ${className}`}
     >
       <div className="absolute inset-0">
         <img
@@ -101,7 +107,13 @@ export const GospelCard = ({
           className="h-full w-full scale-[0.92] object-cover object-center"
         />
 
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,5,5,0.64)_0%,rgba(5,5,5,0.50)_45%,rgba(5,5,5,0.32)_72%,rgba(5,5,5,0.18)_100%)]" />
+        <div
+          className={
+            isAdviento
+              ? "absolute inset-0 bg-[linear-gradient(90deg,rgba(27,8,46,0.86)_0%,rgba(43,16,71,0.72)_50%,rgba(33,10,57,0.52)_100%)]"
+              : "absolute inset-0 bg-[linear-gradient(90deg,rgba(5,5,5,0.64)_0%,rgba(5,5,5,0.50)_45%,rgba(5,5,5,0.32)_72%,rgba(5,5,5,0.18)_100%)]"
+          }
+        />
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background/42 to-transparent" />
       </div>
 

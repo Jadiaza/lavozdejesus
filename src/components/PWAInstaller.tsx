@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Download, X, Smartphone, Monitor, Share, PlusSquare } from "lucide-react";
+import { useAppTheme } from "@/features/theme/AppThemeSync";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -25,6 +26,7 @@ function isStandalone() {
 
 export default function PWAInstaller() {
   const location = useLocation();
+  const { isAdviento } = useAppTheme();
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [open, setOpen] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -75,13 +77,21 @@ export default function PWAInstaller() {
   const isAndroid = platform === "android";
   const isWindows = platform === "windows";
 
+  // En el inicio movil con Skin de Adviento el boton flotante se ocultaba
+  // sobre el banner. En moviles sin instalar, la app dirige a /instalar, por lo
+  // que el acceso a la instalacion sigue disponible. En escritorio y tablet el
+  // boton permanece intacto.
+  const hideFloatingOnMobileAdviento = isAdviento && location.pathname === "/";
+
   return (
     <>
       <button
         type="button"
         onClick={handleInstall}
         aria-label="Instalar LVJPRAYER"
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[60] inline-flex items-center gap-1.5 rounded-full border border-[#8C7540]/70 bg-[#0B1020]/95 px-3 py-2 text-xs font-semibold text-[#F4EBD0] shadow-md transition hover:bg-[#151D30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:bottom-6 sm:right-6 sm:px-3.5 sm:py-2.5"
+        className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[60] inline-flex items-center gap-1.5 rounded-full border border-[#8C7540]/70 bg-[#0B1020]/95 px-3 py-2 text-xs font-semibold text-[#F4EBD0] shadow-md transition hover:bg-[#151D30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:bottom-6 sm:right-6 sm:px-3.5 sm:py-2.5 ${
+          hideFloatingOnMobileAdviento ? "max-md:hidden" : ""
+        }`}
       >
         <Download className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
         <span>Instalar</span>

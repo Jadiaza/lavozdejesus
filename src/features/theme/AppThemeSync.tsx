@@ -1,9 +1,136 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { getConfiguracion } from "@/services/sheetsService";
+import advientoHero from "@/assets/adviento/adviento-hero.webp";
+import advientoCorona from "@/assets/adviento/adviento-corona.webp";
+import advientoFarol from "@/assets/adviento/adviento-farol.webp";
 
-type ThemeConfig = Record<string, string>;
+export type ThemeConfig = Record<string, string>;
+export type AppSkinId = "default" | "adviento";
+
+export interface AppThemeAssets {
+  heroImage: string;
+  coronaImage: string;
+  bannerImage: string;
+}
+
+export interface AppThemeState {
+  skin: AppSkinId;
+  isAdviento: boolean;
+  themeName: string;
+  mode: string;
+  config: ThemeConfig;
+  assets: AppThemeAssets;
+}
 
 const HEX = /^#[0-9a-f]{6}$/i;
+/**
+ * Clave única de caché del tema activo.
+ *
+ * LVJPRAYER se administra como una instalación de una sola emisora, por lo que
+ * la caché no se namespacia por `emisora_id`. El campo `emisora_id` se conserva
+ * dentro del payload solo para dejar preparada la futura separación
+ * multiemisora: el frontend todavía no envía ni valida ese identificador.
+ */
+export const THEME_CACHE_KEY = "lvj_active_theme_cache_v1";
+const THEME_PAYLOAD_KEYS = [
+  "emisora_id",
+  "skin",
+  "nombre_tema",
+  "modo",
+  "tipografia_titulos",
+  "tipografia_texto",
+  "overlay_opacidad",
+  "hero_imagen_url",
+  "corona_imagen_url",
+  "banner_imagen_url",
+] as const;
+
+/**
+ * Colores que determinan si una configuración visual es aplicable.
+ * Sin al menos uno de ellos (y sin skin estacional) la apariencia instalada
+ * debe seguir siendo la definida por `index.css`.
+ */
+const CORE_THEME_COLOR_KEYS = ["color_fondo", "color_primario", "color_acento"] as const;
+
+export const ADVIENTO_THEME_DEFAULTS: ThemeConfig = {
+  nombre_tema: "Adviento",
+  skin: "adviento",
+  modo: "oscuro",
+  color_primario: "#5E2391",
+  color_secundario: "#2B1047",
+  color_acento: "#E6C260",
+  color_texto: "#FFFFFF",
+  color_texto_secundario: "#E5D7F6",
+  color_fondo: "#1B092E",
+  color_card: "#361459",
+  color_surface: "#280E42",
+  color_borde: "#C9A449",
+  color_icono: "#F0CF7B",
+  color_icono_activo: "#F7DF94",
+  color_icono_inactivo: "#FFFFFF",
+  color_card_texto: "#FFFFFF",
+  color_card_icono: "#F0CF7B",
+  color_boton_primario_fondo: "#E6C260",
+  color_boton_primario_texto: "#1B092E",
+  color_boton_primario_borde: "#E6C260",
+  color_boton_secundario_fondo: "#3A1660",
+  color_boton_secundario_texto: "#FFFFFF",
+  color_boton_secundario_borde: "#C9A449",
+  color_nav_fondo: "#1B092E",
+  color_nav_borde: "#C9A449",
+  color_nav_icono_activo: "#F0CF7B",
+  color_nav_icono_inactivo: "#FFFFFF",
+  color_nav_texto_activo: "#F0CF7B",
+  color_nav_texto_inactivo: "#F2ECF9",
+  color_nav_indicador: "#F0CF7B",
+  color_overlay: "#140624",
+  overlay_opacidad: "0.36",
+  color_input_fondo: "#280E42",
+  color_input_borde: "#C9A449",
+  color_progress_fondo: "#38175A",
+  color_progress_relleno: "#E6C260",
+  tipografia_titulos: "serif",
+  tipografia_texto: "sans-serif",
+};
+
+function normalizeThemeText(value: string | undefined): string {
+  return (value ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+/**
+ * Determina el skin visual activo priorizando el campo explícito `skin`
+ * y conservando compatibilidad con temas existentes mediante `nombre_tema`
+ * únicamente cuando `skin` aún no está definido.
+ */
+export function resolveAppSkin(config: ThemeConfig): AppSkinId {
+  const explicitSkin = normalizeThemeText(config.skin);
+  if (explicitSkin !== "") {
+    return explicitSkin === "adviento" ? "adviento" : "default";
+  }
+
+  const themeName = normalizeThemeText(config.nombre_tema);
+  if (themeName.includes("adviento")) return "adviento";
+
+  return "default";
+}
+
+/**
+ * Indica si la configuración recibida contiene una apariencia realmente
+ * aplicable.
+ *
+ * Evita que una respuesta con solo `emisora_id` y `skin: "default"` (emisora
+ * sin tema activo) fuerce la paleta de respaldo del código en lugar de
+ * conservar la paleta habitual de `index.css`.
+ */
+export function hasUsableTheme(config: ThemeConfig): boolean {
+  if (resolveAppSkin(config) === "adviento") return true;
+
+  return CORE_THEME_COLOR_KEYS.some((key) => HEX.test((config[key] ?? "").trim()));
+}
 
 function normalizeHex(value: string | undefined, fallback: string) {
   const clean = value?.trim() ?? "";
@@ -59,7 +186,103 @@ function fontFamily(value: string | undefined, kind: "title" | "text") {
     : "'Montserrat', Arial, sans-serif";
 }
 
-export function applyAppTheme(config: ThemeConfig) {
+function mergeSkinConfig(config: ThemeConfig, skin: AppSkinId): ThemeConfig {
+  if (skin !== "adviento") return config;
+
+  const merged: ThemeConfig = { ...ADVIENTO_THEME_DEFAULTS };
+  Object.entries(config).forEach(([key, value]) => {
+    if (typeof value === "string" && value.trim() !== "") {
+      merged[key] = value.trim();
+    }
+  });
+  return merged;
+}
+
+function resolveSkinAssets(config: ThemeConfig, skin: AppSkinId): AppThemeAssets {
+  if (skin !== "adviento") {
+    return {
+      heroImage: config.hero_imagen_url?.trim() || "/mobile-monstrance.png",
+      coronaImage: config.corona_imagen_url?.trim() || "",
+      bannerImage: config.banner_imagen_url?.trim() || "",
+    };
+  }
+
+  return {
+    heroImage: config.hero_imagen_url?.trim() || advientoHero,
+    coronaImage: config.corona_imagen_url?.trim() || advientoCorona,
+    bannerImage: config.banner_imagen_url?.trim() || advientoFarol,
+  };
+}
+
+let currentThemeState: AppThemeState = {
+  skin: "default",
+  isAdviento: false,
+  themeName: "Tema LVJ",
+  mode: "oscuro",
+  config: {},
+  assets: resolveSkinAssets({}, "default"),
+};
+
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribeTheme(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getThemeSnapshot(): AppThemeState {
+  return currentThemeState;
+}
+
+/**
+ * Hook reactivo para consultar el skin y tokens del tema global activo.
+ */
+export function useAppTheme(): AppThemeState {
+  return useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeSnapshot);
+}
+
+const appliedCssVars = new Set<string>();
+let originalMetaThemeColor: string | null = null;
+let metaThemeColorCaptured = false;
+
+function clearAppliedCssVars() {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  appliedCssVars.forEach((name) => root.style.removeProperty(name));
+  appliedCssVars.clear();
+}
+
+function updateMetaThemeColor(color: string) {
+  if (typeof document === "undefined") return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  if (!metaThemeColorCaptured) {
+    originalMetaThemeColor = meta.getAttribute("content");
+    metaThemeColorCaptured = true;
+  }
+  meta.setAttribute("content", color);
+}
+
+function restoreMetaThemeColor() {
+  if (typeof document === "undefined" || !metaThemeColorCaptured) return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  if (originalMetaThemeColor === null) {
+    meta.removeAttribute("content");
+  } else {
+    meta.setAttribute("content", originalMetaThemeColor);
+  }
+}
+
+export function applyAppTheme(rawConfig: ThemeConfig) {
+  const skin = resolveAppSkin(rawConfig);
+  const config = mergeSkinConfig(rawConfig, skin);
   const root = document.documentElement;
 
   const primary = normalizeHex(config.color_primario, "#123C69");
@@ -134,8 +357,6 @@ export function applyAppTheme(config: ThemeConfig) {
     "--navy-deep": hexToHslTriplet(background),
   };
 
-  Object.entries(hslVars).forEach(([name, value]) => root.style.setProperty(name, value));
-
   const rawVars: Record<string, string> = {
     "--lvj-black": background,
     "--lvj-surface": card,
@@ -199,17 +420,145 @@ export function applyAppTheme(config: ThemeConfig) {
     "--glass-border": navBorder,
   };
 
-  Object.entries(rawVars).forEach(([name, value]) => root.style.setProperty(name, value));
+  clearAppliedCssVars();
+  Object.entries({ ...hslVars, ...rawVars }).forEach(([name, value]) => {
+    root.style.setProperty(name, value);
+    appliedCssVars.add(name);
+  });
 
-  root.dataset.lvjTheme = config.nombre_tema?.trim() || "Tema LVJ";
-  root.dataset.lvjThemeMode = config.modo?.trim() || "oscuro";
+  const themeName = config.nombre_tema?.trim() || "Tema LVJ";
+  const mode = config.modo?.trim() || "oscuro";
+
+  root.dataset.lvjTheme = themeName;
+  root.dataset.lvjThemeMode = mode;
+  root.dataset.lvjSkin = skin;
+  updateMetaThemeColor(background);
+
+  currentThemeState = {
+    skin,
+    isAdviento: skin === "adviento",
+    themeName,
+    mode,
+    config,
+    assets: resolveSkinAssets(config, skin),
+  };
+  notifyListeners();
 }
 
-async function refreshTheme() {
-  const config = await getConfiguracion();
-  if (config.color_fondo || config.color_primario || config.color_acento) {
-    applyAppTheme(config);
+/**
+ * Devuelve la apariencia instalada a los tokens definidos por `index.css`.
+ *
+ * Se utiliza cuando el servidor confirma que no existe tema activo (o que el
+ * tema activo no contiene colores válidos): en ese caso no deben aplicarse los
+ * fallbacks del código, porque alterarían la apariencia habitual de la app.
+ */
+export function resetAppTheme() {
+  clearAppliedCssVars();
+  restoreMetaThemeColor();
+
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    delete root.dataset.lvjTheme;
+    delete root.dataset.lvjThemeMode;
+    root.dataset.lvjSkin = "default";
   }
+
+  currentThemeState = {
+    skin: "default",
+    isAdviento: false,
+    themeName: "Tema LVJ",
+    mode: "oscuro",
+    config: {},
+    assets: resolveSkinAssets({}, "default"),
+  };
+  notifyListeners();
+}
+
+function extractThemePayload(config: ThemeConfig): ThemeConfig {
+  const payload: ThemeConfig = {};
+  Object.entries(config).forEach(([key, value]) => {
+    if (typeof value !== "string") return;
+    if (
+      key.startsWith("color_") ||
+      (THEME_PAYLOAD_KEYS as readonly string[]).includes(key)
+    ) {
+      payload[key] = value;
+    }
+  });
+  return payload;
+}
+
+function clearThemeCache() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(THEME_CACHE_KEY);
+  } catch {
+    // Ignorar errores de almacenamiento.
+  }
+}
+
+export function hydrateCachedTheme(expectedEmisoraId?: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.localStorage.getItem(THEME_CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as ThemeConfig | null;
+    if (!parsed || typeof parsed !== "object") return false;
+
+    const cachedEmisora = parsed.emisora_id?.trim() || "";
+    if (expectedEmisoraId && cachedEmisora && cachedEmisora !== expectedEmisoraId) {
+      return false;
+    }
+
+    if (hasUsableTheme(parsed)) {
+      applyAppTheme(parsed);
+      return true;
+    }
+  } catch {
+    // Ignorar caché corrupta o inaccesible.
+  }
+  return false;
+}
+
+hydrateCachedTheme();
+
+let refreshSequence = 0;
+
+export async function refreshTheme(expectedEmisoraId?: string) {
+  const requestId = ++refreshSequence;
+  const config = await getConfiguracion();
+  if (requestId !== refreshSequence) return;
+
+  // Si el servidor no está disponible, se conserva el último respaldo en caché.
+  if (Object.keys(config).length === 0) {
+    hydrateCachedTheme(expectedEmisoraId);
+    return;
+  }
+
+  const serverEmisora = config.emisora_id?.trim() || "";
+  if (expectedEmisoraId && serverEmisora && serverEmisora !== expectedEmisoraId) {
+    return;
+  }
+
+  const themePayload = extractThemePayload(config);
+
+  // Sin apariencia aplicable (emisora sin tema activo, o tema activo con los
+  // colores vacíos): se conserva la paleta habitual de `index.css` y se
+  // descarta la caché anterior para no rehidratar un skin ya retirado.
+  if (!hasUsableTheme(themePayload)) {
+    clearThemeCache();
+    resetAppTheme();
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(THEME_CACHE_KEY, JSON.stringify(themePayload));
+  } catch {
+    // Ignorar errores de almacenamiento.
+  }
+
+  // La respuesta del servidor siempre prevalece sobre la caché local.
+  applyAppTheme(themePayload);
 }
 
 export default function AppThemeSync() {
@@ -217,16 +566,26 @@ export default function AppThemeSync() {
     void refreshTheme();
 
     const onFocus = () => void refreshTheme();
+    const onOnline = () => void refreshTheme();
     const onVisibility = () => {
       if (document.visibilityState === "visible") void refreshTheme();
     };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== THEME_CACHE_KEY && event.key !== null) return;
+      // Otra pestaña cambió o eliminó el tema activo guardado.
+      if (!hydrateCachedTheme()) resetAppTheme();
+    };
 
     window.addEventListener("focus", onFocus);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onVisibility);
     const timer = window.setInterval(() => void refreshTheme(), 5 * 60 * 1000);
 
     return () => {
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("storage", onStorage);
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(timer);
     };

@@ -14,6 +14,16 @@ export default defineConfig(() => ({
         changeOrigin: true,
         rewrite: () => "/predicacion/evangelio-del-dia/hoy/",
       },
+      // Backend PHP local (docker compose -f compose.local.yaml).
+      // Mantiene el frontend y la API en el mismo origen, sin CORS.
+      "/api": {
+        target: "http://127.0.0.1:8081",
+        changeOrigin: true,
+      },
+      "/admin": {
+        target: "http://127.0.0.1:8081",
+        changeOrigin: true,
+      },
     },
     hmr: {
       overlay: false,

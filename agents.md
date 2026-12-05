@@ -6382,6 +6382,77 @@ Reglas obligatorias:
 - Los componentes compartidos deben consumir variables CSS del tema y evitar colores
   hardcodeados cuando el elemento pertenezca a la apariencia institucional.
 
+## Skin estacional de Adviento y contrato de `/api/config` (diciembre de 2026)
+
+### Modelo de datos
+
+`lvj_cfg_apariencia` incorpora la columna `skin VARCHAR(40) NULL DEFAULT 'default'`.
+
+- `skin` identifica el skin visual de forma explícita y desacoplada de `nombre_tema`.
+- Valores soportados por la aplicación: `default` y `adviento`. Cualquier otro valor se
+  interpreta como `default`.
+- Compatibilidad: si `skin` no existe o está vacío, se resuelve por `nombre_tema`
+  (coincidencia con «adviento», sin distinguir mayúsculas) y, en su defecto, `default`.
+- Un tema solo se considera aplicable cuando `skin = 'adviento'` o cuando define al menos
+  uno de `color_fondo`, `color_primario` o `color_acento`. Sin ellos, la PWA conserva los
+  tokens definidos en `src/index.css`.
+
+Migración: `app-admin/migrations/2026-12-01-add-apariencia-skin.sql` (idempotente; no se
+ejecuta automáticamente). Reversión: `app-admin/migrations/2026-12-01-add-apariencia-skin.rollback.sql`.
+
+Recursos gráficos del skin de Adviento:
+
+- `src/assets/adviento/adviento-hero.webp`
+- `src/assets/adviento/adviento-corona.webp`
+- `src/assets/adviento/adviento-farol.webp`
+
+Se empaquetan con la PWA (precache del service worker). Las columnas opcionales
+`hero_imagen_url`, `corona_imagen_url` y `banner_imagen_url` permiten sustituirlos desde el
+panel **si existen en el esquema**; cuando la API no las encuentra devuelve cadena vacía y
+se usan los recursos empaquetados.
+
+### Contrato de `/api/config`
+
+Además de la configuración general, la respuesta incluye:
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `emisora_id` | string | Emisora resuelta. |
+| `skin` | string | `default` o `adviento`, ya normalizado por el Backend. |
+| `hero_imagen_url` | string | Imagen principal opcional; vacío si no está configurada. |
+| `corona_imagen_url` | string | Corona opcional. |
+| `banner_imagen_url` | string | Banner o farol opcional. |
+
+El Backend es la única fuente del skin: la PWA no deduce el skin a partir de otras
+propiedades ni consulta la base de datos. Ambas implementaciones (`hosting/api/config.php`
+y `api/config.ts`) deben mantenerse equivalentes: mismo filtro
+(`emisora_id` + `activo = 1`, `ORDER BY id DESC LIMIT 1`), misma resolución de skin y
+`Cache-Control: no-store`.
+
+### Caché del tema en la PWA
+
+- Clave única `lvj_active_theme_cache_v1` en `localStorage`.
+- La caché se hidrata de forma síncrona al cargar el módulo, antes del primer render.
+- Si la API responde, su resultado prevalece y actualiza la caché.
+- Si la API falla o no está disponible, se rehidrata la última caché válida.
+- Si el servidor confirma que no hay tema aplicable, la caché se elimina y se restauran los
+  tokens de `index.css` (no se aplican los colores de respaldo del código).
+- El refresco ocurre al iniciar, al recuperar foco, al volver a estar en línea, al cambiar la
+  visibilidad de la pestaña, al cambiar la caché desde otra pestaña y cada 5 minutos.
+
+### Emisoras
+
+LVJPRAYER se administra como una instalación de **una sola emisora**. La PWA no envía
+`emisora_id` a `/api/config`; el Backend resuelve la primera emisora activa. El parámetro
+`?emisora_id=` y el guard `expectedEmisoraId` existen solo como preparación para una futura
+separación multiemisora y no deben presentarse como aislamiento activo.
+
+### Autorización administrativa
+
+Crear, editar, activar, duplicar, importar o eliminar temas requiere `super_admin`
+(`require_technical_admin()`), además de sesión y CSRF. Ocultar los botones no sustituye la
+validación del Backend.
+
 ## Identidad compartida con módulos LVJPRAYER y aplicaciones especializadas
 
 Los módulos presentes o futuros de LVJPRAYER que formen parte del mismo ecosistema deben reutilizar el proveedor de identidad oficial de Supabase Auth. La identidad canónica se vincula con `lvj_com_usuarios` mediante `auth_provider` y `auth_subject`.

@@ -240,9 +240,8 @@ const API_BASE_URL = normalizeApiBaseUrl(
 );
 
 export const buildApiUrl = (path: string) => {
-  if (!API_BASE_URL) return path;
-
   const phpPath = path.endsWith(".php") ? path : `${path}.php`;
+  if (!API_BASE_URL) return phpPath;
   return `${API_BASE_URL}${phpPath.startsWith("/") ? "" : "/"}${phpPath}`;
 };
 
@@ -861,7 +860,16 @@ async function getConfiguracionFromApi(): Promise<Record<string, string>> {
       cache: "no-store",
     });
 
-    if (!response.ok) return {};
+    if (!response.ok) {
+      // Se conserva la recuperación silenciosa (la app sigue funcionando sin
+      // configuración remota), pero el fallo queda visible en consola.
+      // Solo se registra la URL y el código HTTP: nunca encabezados,
+      // credenciales ni el cuerpo de la respuesta.
+      console.warn(
+        `[LVJ] No se pudo consultar la configuración: ${CONFIG_API_URL} respondió HTTP ${response.status}.`,
+      );
+      return {};
+    }
 
     const data = (await response.json()) as Record<string, unknown>;
 

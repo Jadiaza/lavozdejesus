@@ -5,11 +5,25 @@ declare(strict_types=1);
 define('LVJ_FORCE_NO_STORE', true);
 require __DIR__ . '/bootstrap.php';
 
+function lvj_resolve_skin(?array $appearance): string
+{
+  $explicitSkin = strtolower(lvj_text($appearance, 'skin'));
+  if ($explicitSkin !== '') {
+    return $explicitSkin === 'adviento' ? 'adviento' : 'default';
+  }
+
+  $themeName = strtolower(lvj_text($appearance, 'nombre_tema'));
+  if ($themeName !== '' && strpos($themeName, 'adviento') !== false) {
+    return 'adviento';
+  }
+
+  return 'default';
+}
+
 try {
   $pdo = lvj_db();
-  $base = lvj_first(
-    $pdo,
-    "SELECT
+  $requestedEmisoraId = max(0, (int) ($_GET['emisora_id'] ?? 0));
+  $baseSql = "SELECT
       e.*,
       app.modo_mantenimiento,
       app.mostrar_splash,
@@ -23,27 +37,19 @@ try {
       app.mostrar_rosario,
       app.mostrar_eventos,
       app.idioma,
-      app.version_app,
-      apariencia.nombre_tema,
-      apariencia.color_primario,
-      apariencia.color_secundario,
-      apariencia.color_acento,
-      apariencia.color_texto,
-      apariencia.color_fondo,
-      apariencia.color_card,
-      apariencia.color_borde,
-      apariencia.tipografia_titulos,
-      apariencia.tipografia_texto,
-      apariencia.modo
+      app.version_app
     FROM lvj_cfg_emisora e
     LEFT JOIN lvj_cfg_app app
       ON app.emisora_id = e.id AND app.estado = 1
-    LEFT JOIN lvj_cfg_apariencia apariencia
-      ON apariencia.emisora_id = e.id AND apariencia.activo = 1
-    WHERE e.estado = 1
-    ORDER BY e.id ASC
-    LIMIT 1",
-  );
+    WHERE e.estado = 1";
+  $baseParams = [];
+  if ($requestedEmisoraId > 0) {
+    $baseSql .= ' AND e.id = :emisora_id';
+    $baseParams['emisora_id'] = $requestedEmisoraId;
+  }
+  $baseSql .= ' ORDER BY e.id ASC LIMIT 1';
+
+  $base = lvj_first($pdo, $baseSql, $baseParams);
 
   if (!$base) {
     lvj_json_response(['error' => 'CONFIG_NOT_FOUND'], 404);
@@ -105,14 +111,14 @@ try {
     'mostrar_eventos' => lvj_bool($base['mostrar_eventos'] ?? null, true),
     'idioma' => lvj_text($base, 'idioma'),
     'version_app' => lvj_text($base, 'version_app'),
-    'nombre_tema' => lvj_text($base, 'nombre_tema'),
-    'color_primario' => lvj_text($base, 'color_primario'),
-    'color_secundario' => lvj_text($base, 'color_secundario'),
-    'color_acento' => lvj_text($base, 'color_acento'),
-    'color_texto' => lvj_text($base, 'color_texto'),
-    'color_fondo' => lvj_text($base, 'color_fondo'),
-    'color_card' => lvj_text($base, 'color_card'),
-    'color_borde' => lvj_text($base, 'color_borde'),
+    'nombre_tema' => lvj_text($appearance, 'nombre_tema'),
+    'color_primario' => lvj_text($appearance, 'color_primario'),
+    'color_secundario' => lvj_text($appearance, 'color_secundario'),
+    'color_acento' => lvj_text($appearance, 'color_acento'),
+    'color_texto' => lvj_text($appearance, 'color_texto'),
+    'color_fondo' => lvj_text($appearance, 'color_fondo'),
+    'color_card' => lvj_text($appearance, 'color_card'),
+    'color_borde' => lvj_text($appearance, 'color_borde'),
     'color_texto_secundario' => lvj_text($appearance, 'color_texto_secundario'),
     'color_surface' => lvj_text($appearance, 'color_surface'),
     'color_icono' => lvj_text($appearance, 'color_icono'),
@@ -143,9 +149,13 @@ try {
     'color_advertencia' => lvj_text($appearance, 'color_advertencia'),
     'color_error' => lvj_text($appearance, 'color_error'),
     'color_info' => lvj_text($appearance, 'color_info'),
-    'tipografia_titulos' => lvj_text($base, 'tipografia_titulos'),
-    'tipografia_texto' => lvj_text($base, 'tipografia_texto'),
-    'modo' => lvj_text($base, 'modo'),
+    'tipografia_titulos' => lvj_text($appearance, 'tipografia_titulos'),
+    'tipografia_texto' => lvj_text($appearance, 'tipografia_texto'),
+    'modo' => lvj_text($appearance, 'modo'),
+    'skin' => lvj_resolve_skin($appearance),
+    'hero_imagen_url' => lvj_text($appearance, 'hero_imagen_url'),
+    'corona_imagen_url' => lvj_text($appearance, 'corona_imagen_url'),
+    'banner_imagen_url' => lvj_text($appearance, 'banner_imagen_url'),
   ]);
 } catch (Throwable $error) {
   lvj_json_response([
