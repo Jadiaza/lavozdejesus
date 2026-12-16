@@ -22,7 +22,7 @@ const future = [
 export default function Settings() {
   return (
     <div className="min-h-screen bg-[#03070F] text-[#F8F5EA]">
-      <main className="mx-auto min-h-screen w-full max-w-[430px] px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] md:max-w-2xl">
+      <main className="mx-auto min-h-screen w-full max-w-[430px] px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] md:max-w-2xl lg:max-w-4xl">
         <header className="flex items-center justify-between border-b border-[#D4AF37]/15 pb-4">
           <div><p className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#D4AF37]">Más</p><h1 className="mt-1 font-display text-3xl">Configuraciones</h1></div>
           <Logo size="sm" />

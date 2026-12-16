@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+﻿import { FormEvent, useState } from "react";
 import { Lock, Plus, Send, Sparkles } from "lucide-react";
 import {
   Dialog,
@@ -68,7 +68,7 @@ export const PrayerForm = () => {
 
   return (
     <section className="px-4 pt-7">
-      <div className="mx-auto max-w-[430px]">
+      <div className="mx-auto max-w-[430px] md:max-w-[720px] lg:max-w-none">
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 text-gold">
             <Sparkles className="h-5 w-5" />

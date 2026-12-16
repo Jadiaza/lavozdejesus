@@ -79,7 +79,7 @@ const Intenciones = () => {
     <div className="lvj-sacred-page">
       <div className="lvj-sacred-backdrop" />
       <header className="relative z-20 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="lvj-sacred-panel mx-auto flex max-w-[430px] items-center gap-3 p-2.5">
+        <div className="lvj-sacred-panel mx-auto flex max-w-[430px] md:max-w-3xl lg:max-w-5xl items-center gap-3 p-2.5">
           <button
             type="button"
             onClick={() => navigate("/capilla")}
@@ -100,7 +100,7 @@ const Intenciones = () => {
       </header>
 
       <main className="relative z-10 px-4 pb-28">
-        <div className="mx-auto max-w-[430px]">
+        <div className="mx-auto max-w-[430px] md:max-w-3xl lg:max-w-5xl">
           <div className="lvj-sacred-card mb-4 grid grid-cols-2 gap-2 p-1.5" aria-label="Filtros de intenciones">
             <button
               type="button"
@@ -142,7 +142,7 @@ const Intenciones = () => {
             </select>
           </label>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0 xl:grid-cols-3 lg:[&>p]:col-span-full">
             {loading ? <p className="py-8 text-center text-sm text-foreground/60">Cargando intenciones...</p> : null}
             {error ? <p className="py-4 text-center text-sm text-foreground/60">{error}</p> : null}
             {!loading && !error && prayers.length === 0 ? (

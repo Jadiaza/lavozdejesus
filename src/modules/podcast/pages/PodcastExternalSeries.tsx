@@ -383,7 +383,7 @@ export default function PodcastExternalSeries() {
       <PodcastSortSheet open={sortSheetOpen} order={sortOrder} onChange={setSortOrder} onClose={() => setSortSheetOpen(false)} />
 
       {current && !playerOpen && (
-        <button type="button" onClick={() => setPlayerOpen(true)} className="fixed inset-x-3 bottom-[78px] z-[9997] mx-auto flex max-w-[430px] items-center gap-3 rounded-[1.05rem] border border-[#D4AF37]/40 bg-[#120F0A]/96 p-2.5 text-left shadow-[0_18px_45px_rgba(0,0,0,0.58)] backdrop-blur-xl xl:bottom-5">
+        <button type="button" onClick={() => setPlayerOpen(true)} className="fixed inset-x-3 bottom-[78px] z-[9997] mx-auto flex max-w-[430px] md:max-w-2xl items-center gap-3 rounded-[1.05rem] border border-[#D4AF37]/40 bg-[#120F0A]/96 p-2.5 text-left shadow-[0_18px_45px_rgba(0,0,0,0.58)] backdrop-blur-xl xl:bottom-5">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#111]">{(current.image_url || podcast?.image_url) ? <img src={current.image_url || podcast?.image_url} alt="" className="h-full w-full object-cover" /> : <Headphones className="m-3 h-6 w-6 text-[#D4AF37]" />}</div>
           <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-bold text-[#F8F5EA]">{current.title}</p><p className="truncate text-[11px] text-[#F8F5EA]/50">{podcast?.title}</p><div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#D4AF37]" style={{ width: `${progress}%` }} /></div></div>
           <span onClick={(event) => { event.stopPropagation(); void playEpisode(current, false); }} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F8F5EA] text-[#050505]" role="button" aria-label={playing ? "Pausar" : "Reproducir"}>{playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}</span>
@@ -392,7 +392,7 @@ export default function PodcastExternalSeries() {
 
       {current && playerOpen && (
         <div className="fixed inset-0 z-[10050] overflow-y-auto bg-[#070707] text-[#F8F5EA]">
-          <div className="mx-auto flex min-h-full w-full max-w-[520px] flex-col bg-[radial-gradient(circle_at_50%_0%,rgba(212,175,55,.16),transparent_38%),linear-gradient(180deg,#151007_0%,#080808_48%,#050505_100%)] px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="mx-auto flex min-h-full w-full max-w-[520px] md:max-w-3xl flex-col bg-[radial-gradient(circle_at_50%_0%,rgba(212,175,55,.16),transparent_38%),linear-gradient(180deg,#151007_0%,#080808_48%,#050505_100%)] px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between">
               <button type="button" onClick={() => setPlayerOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full text-[#F8F5EA]" aria-label="Minimizar reproductor"><ChevronDown className="h-8 w-8" /></button>
               <div className="min-w-0 flex-1 px-3 text-center"><p className="text-[10px] uppercase tracking-[0.2em] text-[#F8F5EA]/50">Reproduciendo desde el podcast</p><p className="truncate text-sm font-bold">{podcast?.title}</p></div>

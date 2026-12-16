@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { Minimize2, Volume2, VolumeX } from "lucide-react";
 import type Hls from "hls.js";
 import { preloadCapillaHls } from "@/components/lvdj/capilla/capillaHls";
@@ -342,7 +342,7 @@ export const CapillaVideo = ({
 
   return (
     <section className="px-4 pt-4">
-      <div className="mx-auto max-w-[430px] overflow-hidden rounded-2xl border border-gold/30 bg-black shadow-deep">
+      <div className="mx-auto max-w-[430px] overflow-hidden md:max-w-[720px] lg:max-w-none rounded-2xl border border-gold/30 bg-black shadow-deep">
         <div
           id="capilla-transmision"
           className="relative aspect-video w-full overflow-hidden bg-black [&:fullscreen]:h-dvh [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto"
@@ -481,7 +481,7 @@ export const CapillaVideo = ({
       </div>
 
       {useMediaElement && !isFullscreen ? (
-        <div className="relative mx-auto mt-2 flex max-w-[430px] items-center justify-end gap-2">
+        <div className="relative mx-auto mt-2 flex max-w-[430px] md:max-w-[720px] lg:max-w-none items-center justify-end gap-2">
           {isVolumePanelOpen ? (
             <div className="flex items-center px-1 py-1.5">
               <input

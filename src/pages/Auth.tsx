@@ -382,7 +382,7 @@ export default function Auth() {
     if (editingProfile) {
       return (
         <div className="min-h-screen bg-[#03070F] text-[#F8F5EA]">
-          <main className="mx-auto min-h-screen w-full max-w-[430px] px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))]">
+          <main className="mx-auto min-h-screen w-full max-w-[430px] md:max-w-xl px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))]">
             <header className="border-b border-[#D4AF37]/15 pb-4">
               <button type="button" onClick={() => { setEditingProfile(false); setProfileMessage(""); }} className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-[#D4AF37]">
                 ← Perfil
@@ -427,7 +427,7 @@ export default function Auth() {
 
     return (
       <div className="min-h-screen bg-[#03070F] text-[#F8F5EA]">
-        <main className="mx-auto min-h-screen w-full max-w-[430px] px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
+        <main className="mx-auto min-h-screen w-full max-w-[430px] md:max-w-xl px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
           <header className="mb-4 flex items-center gap-3">
             <button
               type="button"

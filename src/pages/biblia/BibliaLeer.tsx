@@ -528,21 +528,21 @@ export default function BibliaLeer() {
     <BibliaLayout hideHeader hideBottomNav>
       <div ref={inicioLecturaRef} className="scroll-mt-24" />
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#D4AF37]/25 bg-[#050505]/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[430px] items-center gap-2 px-3 md:max-w-4xl">
+        <div className="mx-auto flex h-16 max-w-[430px] items-center gap-2 px-3 md:max-w-4xl lg:max-w-6xl">
           <button type="button" onClick={() => navigate(`/biblia/libros?libro=${libroCodigo}&cap=${capitulo}`)} className="lvj-sacred-icon-button h-11 w-11 shrink-0" aria-label="Volver a elegir libro y capítulo"><ArrowLeft className="h-5 w-5" /></button>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F2D27A] to-[#B88914]"><BookOpen className="h-5 w-5 text-[#050505]" /></span>
           <div className="min-w-0 flex-1"><div className="truncate text-[9px] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">La Voz de Jesús</div><div className="font-display text-lg leading-tight text-[#F8F5EA]">Biblia</div></div>
           <button ref={botonTipografiaRef} type="button" onClick={() => { setMostrarTipografia((visible) => { if (visible) setMostrarSelectorFuentes(false); return !visible; }); setMostrarMenu(false); }} className="flex h-11 min-w-11 items-center justify-center font-display text-2xl text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]" aria-label="Opciones de lectura" aria-expanded={mostrarTipografia}>Aa</button>
           <button ref={botonMenuRef} type="button" onClick={() => { setMostrarMenu((v) => !v); setMostrarTipografia(false); setMostrarSelectorFuentes(false); }} className="lvj-sacred-icon-button h-11 w-11" aria-label="Más opciones" aria-expanded={mostrarMenu}><MoreVertical className="h-5 w-5" /></button>
         </div>
-        <div className="mx-auto flex h-12 max-w-[430px] items-center justify-center border-t border-[#D4AF37]/10 px-3 md:max-w-4xl">
+        <div className="mx-auto flex h-12 max-w-[430px] items-center justify-center border-t border-[#D4AF37]/10 px-3 md:max-w-4xl lg:max-w-6xl">
           <div className="flex h-9 max-w-full items-stretch overflow-hidden rounded-lg border border-[#D4AF37]/35 bg-[#111111] text-sm font-semibold text-[#F8F5EA] shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
             <button type="button" onClick={() => { setTestamentoSelector(libroActual?.testamento || "AT"); setSelectorLectura("libro"); }} className="flex min-w-0 max-w-[9rem] items-center gap-1 border-r border-[#D4AF37]/20 px-3 focus:bg-[#D4AF37]/10" aria-label="Abrir cuadrícula de libros"><span className="truncate">{libroActual?.abreviatura || libroCodigo}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" /></button>
             <button type="button" onClick={() => setSelectorLectura("capitulo")} className="flex items-center gap-1 border-r border-[#D4AF37]/20 px-3 focus:bg-[#D4AF37]/10" aria-label="Abrir cuadrícula de capítulos"><span>{capitulo}</span><ChevronDown className="h-3.5 w-3.5 text-[#D4AF37]" /></button>
             <button type="button" onClick={() => setSelectorLectura("versiculo")} className="flex items-center gap-1 px-3 focus:bg-[#D4AF37]/10" aria-label="Abrir cuadrícula de versículos"><span>{versiculoSeleccionado || "—"}</span><ChevronDown className="h-3.5 w-3.5 text-[#D4AF37]" /></button>
           </div>
         </div>
-        {mostrarTipografia && <div ref={panelTipografiaRef} className="mx-auto max-h-[calc(100dvh-8rem)] max-w-[430px] overflow-y-auto border-t border-[#D4AF37]/20 bg-[#0B0B0B] text-[#F8F5EA] shadow-[0_18px_45px_rgba(0,0,0,0.65)] md:max-w-4xl">
+        {mostrarTipografia && <div ref={panelTipografiaRef} className="mx-auto max-h-[calc(100dvh-8rem)] max-w-[430px] overflow-y-auto border-t border-[#D4AF37]/20 bg-[#0B0B0B] text-[#F8F5EA] shadow-[0_18px_45px_rgba(0,0,0,0.65)] md:max-w-4xl lg:max-w-6xl">
           <div className="grid grid-cols-4 border-b border-[#D4AF37]/20 px-2" role="tablist" aria-label="Configuración de lectura">
             {([['temas', 'Temas'], ['fuente', 'Fuente'], ['formato', 'Formato'], ['mas', 'Más']] as Array<[PestanaConfiguracion, string]>).map(([id, etiqueta]) => <button key={id} type="button" role="tab" aria-selected={pestanaConfiguracion === id} onClick={() => { setPestanaConfiguracion(id); setMostrarSelectorFuentes(false); }} className={`relative min-h-11 px-1 text-[11px] font-semibold transition ${pestanaConfiguracion === id ? "text-[#F2D27A] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#D4AF37]" : "text-[#8F897C]"}`}>{etiqueta}</button>)}
           </div>
@@ -568,7 +568,7 @@ export default function BibliaLeer() {
           </div>
         </div>}
         {mostrarMenu && <div className="absolute inset-x-0 top-full px-3 pt-2">
-          <div className="mx-auto flex max-w-[430px] justify-end md:max-w-4xl">
+          <div className="mx-auto flex max-w-[430px] justify-end md:max-w-4xl lg:max-w-6xl">
             <div ref={panelMenuRef} className="w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#090909]/[0.98] text-[#F8F5EA] shadow-[0_24px_70px_rgba(0,0,0,0.8)] backdrop-blur-xl">
               <div className="border-b border-[#D4AF37]/15 px-4 py-3"><span className="block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">Versión activa</span><strong className="mt-1 block truncate text-xs text-[#C9C3B3]">{version?.nombre || "Biblia"}</strong></div>
               <nav className="p-1.5" aria-label="Más acciones de lectura">

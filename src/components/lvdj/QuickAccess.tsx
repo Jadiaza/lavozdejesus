@@ -124,7 +124,7 @@ export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
       >
         {getVisibleItems(compact).map((item) => {
           const className = isAdviento
-            ? "lvj-adviento-quick-card group relative flex min-h-[86px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl p-1.5 transition active:scale-95 min-[360px]:aspect-square min-[360px]:gap-2 min-[360px]:p-2"
+            ? "lvj-adviento-quick-card group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl p-1.5 transition active:scale-95"
             : "group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border p-1.5 transition active:scale-95";
 
           const subtitle = isAdviento
@@ -153,10 +153,17 @@ export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
               />
 
               <span className="pointer-events-none relative flex min-h-[28px] max-w-full flex-col items-center justify-start text-center leading-tight">
+                {/*
+                  Etiquetas con el mismo tamano y peso del skin base
+                  ("Tema principal La Voz de Jesus"): solo cambia el color
+                  para conservar la identidad visual de Adviento.
+                */}
                 <span
                   className={`${
                     isAdviento
-                      ? "whitespace-pre-line text-[10px] font-bold leading-[1.15] text-white min-[360px]:text-[10.5px] min-[380px]:text-[11px] max-md:min-[360px]:[.lvj-adviento-quick-card_&]:text-[11.5px]"
+                      ? `whitespace-pre-line text-[10px] font-semibold text-white ${
+                          item.label === "Programacion" ? "-mt-1 text-[9.5px]" : ""
+                        }`
                       : `whitespace-pre-line text-[10px] font-semibold text-foreground/88 ${
                           item.label === "Programacion" ? "-mt-1 text-[9.5px]" : ""
                         }`
@@ -167,10 +174,8 @@ export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
 
                 {compact && subtitle ? (
                   <span
-                    className={`mt-0.5 max-w-full truncate text-[8px] font-medium ${
-                      isAdviento
-                        ? "text-[#E6D9F5] min-[360px]:text-[8.5px] min-[380px]:text-[9px] max-md:min-[360px]:[.lvj-adviento-quick-card_&]:text-[9.5px]"
-                        : "text-foreground/70"
+                    className={`mt-0.5 max-w-full truncate text-[8.5px] font-medium ${
+                      isAdviento ? "text-[#E6D9F5]" : "text-foreground/70"
                     }`}
                   >
                     {subtitle}

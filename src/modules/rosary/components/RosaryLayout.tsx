@@ -15,7 +15,7 @@ interface Props {
 }
 
 export const RosaryLayout = ({ title, subtitle, actions, children, focus = false, fullScreen = false, compactHeader = false, hideHeader = false }: Props) => {
-  const maxWidth = fullScreen ? "max-w-[430px]" : focus ? "max-w-2xl" : "max-w-4xl";
+  const maxWidth = fullScreen ? "max-w-[430px] md:max-w-3xl lg:max-w-5xl" : focus ? "max-w-2xl lg:max-w-4xl" : "max-w-4xl lg:max-w-6xl";
 
   return (
     <div className={`relative flex w-full flex-col overflow-x-hidden bg-navy-deep text-foreground ${fullScreen ? "h-dvh overflow-y-hidden" : "min-h-dvh"}`}>

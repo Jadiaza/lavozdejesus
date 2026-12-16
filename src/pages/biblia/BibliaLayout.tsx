@@ -25,7 +25,7 @@ const BibliaBottomNav = () => {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-[9998] w-full xl:hidden" aria-label="Navegación del módulo Biblia">
-      <div className="mx-auto w-full max-w-[430px] border-t border-[#D4AF37]/25 bg-[#0B0E0C]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+      <div className="mx-auto w-full max-w-[430px] md:max-w-2xl border-t border-[#D4AF37]/25 bg-[#0B0E0C]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl">
         <div className="flex items-end justify-around">
           {items.map((item) => (
             <Link key={item.label} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1">
@@ -51,7 +51,7 @@ export const BibliaLayout = ({ title, children, headerAction, hideHeader = false
 
       {!isHome && !hideHeader && (
         <header className="sticky top-0 z-40 border-b border-[#D4AF37]/15 bg-[#050505]/92 shadow-[0_14px_38px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-          <div className="mx-auto flex w-full items-center gap-3 px-4 py-3 sm:max-w-[640px] md:max-w-4xl">
+          <div className="mx-auto flex w-full items-center gap-3 px-4 py-3 sm:max-w-[640px] md:max-w-4xl lg:max-w-6xl">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#F2D27A] via-[#D4AF37] to-[#9B7417] shadow-[0_0_22px_rgba(212,175,55,0.28)]">
                 <BookOpen className="h-4 w-4 text-[#050505]" />
@@ -66,7 +66,7 @@ export const BibliaLayout = ({ title, children, headerAction, hideHeader = false
         </header>
       )}
 
-      <main className={`biblia-layout-content relative z-10 mx-auto w-full px-3 pb-8 sm:max-w-[640px] sm:px-4 md:max-w-4xl md:px-6 ${isHome ? "pt-0" : "pt-3"}`}>{children}</main>
+      <main className={`biblia-layout-content relative z-10 mx-auto w-full px-3 pb-8 sm:max-w-[640px] sm:px-4 md:max-w-4xl lg:max-w-6xl md:px-6 ${isHome ? "pt-0" : "pt-3"}`}>{children}</main>
       {!hideBottomNav && <BibliaBottomNav />}
     </div>
   );

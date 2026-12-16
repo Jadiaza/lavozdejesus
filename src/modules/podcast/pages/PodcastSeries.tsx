@@ -302,7 +302,7 @@ export default function PodcastSeries() {
 
       {currentEpisode && playerExpanded && (
         <div className="fixed inset-0 z-[10020] overflow-y-auto bg-[linear-gradient(180deg,#18110A_0%,#0A0908_46%,#050505_100%)] text-[#F8F5EA]">
-          <div className="mx-auto flex min-h-full w-full max-w-[520px] flex-col px-5 pb-8 pt-[max(20px,env(safe-area-inset-top))]">
+          <div className="mx-auto flex min-h-full w-full max-w-[520px] md:max-w-3xl flex-col px-5 pb-8 pt-[max(20px,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between gap-4 py-2"><button type="button" onClick={() => setPlayerExpanded(false)} className="flex h-11 w-11 items-center justify-center rounded-full text-[#F8F5EA]" aria-label="Minimizar reproductor"><ChevronDown className="h-8 w-8" /></button><div className="min-w-0 text-center"><p className="text-xs text-[#F8F5EA]/65">Reproduciendo desde el podcast</p><p className="truncate text-sm font-bold">33 Días con los Santos Arcángeles</p></div><div className="h-11 w-11" /></div>
             <div className="mx-auto mt-8 aspect-square w-full max-w-[420px] overflow-hidden rounded-2xl shadow-[0_22px_60px_rgba(0,0,0,.45)]"><img src={currentEpisode.image_url || CONSECRATION_COVER} alt={`Carátula de ${currentEpisode.title}`} className="h-full w-full object-cover" /></div>
             <div className="mt-8"><h2 className="text-[1.55rem] font-bold leading-tight">{currentEpisode.title}</h2><p className="mt-1 text-sm text-[#F8F5EA]/60">Día {currentEpisode.day_number} · 33 Días con los Santos Arcángeles</p></div>

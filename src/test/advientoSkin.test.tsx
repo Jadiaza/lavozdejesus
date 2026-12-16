@@ -71,12 +71,21 @@ describe("Skin de Adviento y sistema de apariencia", () => {
       document.documentElement.style.getPropertyValue("--lvj-theme-background"),
     ).toBe("#1B092E");
 
-    // A. Encabezado con logotipo oficial, corona y mensaje
-    expect(screen.getByAltText("La Voz de Jesús")).toHaveAttribute("src", "/logo.png");
-    expect(screen.getByAltText("Corona de Adviento")).toBeInTheDocument();
+    // A. Cabecera de tres zonas: logotipo estacional, titulo y mensaje
+    const logoAdviento = screen.getByAltText("La Voz de Jesús");
+    expect(logoAdviento.getAttribute("src")).toContain("adviento-logo");
+    // La corona suelta ya no aparece: el logotipo estacional incluye las velas
+    expect(screen.queryByAltText("Corona de Adviento")).not.toBeInTheDocument();
+    expect(screen.getByText("Tiempo de")).toBeInTheDocument();
+    expect(screen.getByText("Adviento")).toBeInTheDocument();
     expect(
       screen.getByText(/Tiempo de esperanza, vigilancia y preparación para la venida del Señor\./i),
     ).toBeInTheDocument();
+
+    // Hero: adviento-hero (corona con cuatro velas y Nacimiento de Jesús)
+    const heroImg = screen.getByAltText(/Nacimiento de Jesús/i);
+    expect(heroImg).toBeInTheDocument();
+    expect(heroImg.getAttribute("src")).toContain("adviento-hero");
 
     // B. Capilla destacada
     const capillaLink = screen.getByRole("link", { name: /Entrar a la Capilla Virtual/i });
@@ -101,15 +110,21 @@ describe("Skin de Adviento y sistema de apariencia", () => {
       "/programacion",
     );
 
-    // D. Banner inferior con farol y bloques funcionales conservados
-    expect(screen.getByAltText("Farol iluminado de Adviento")).toBeInTheDocument();
+    // D. La tarjeta decorativa de Adviento (farol) ya no aparece en el inicio
+    expect(screen.queryByAltText("Farol iluminado de Adviento")).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Preparemos el corazón para recibir al Señor\./i),
-    ).toBeInTheDocument();
+      screen.queryByText(/Preparemos el corazón para recibir al Señor\./i),
+    ).not.toBeInTheDocument();
+
+    // E. Palabra para Hoy conserva su estructura original y el anuncio
     expect(screen.getByText(/Palabra para Hoy/i)).toBeInTheDocument();
+    expect(screen.getByText(/Leer Reflexion/i).closest("a")).toHaveAttribute(
+      "href",
+      "/lecturas-del-dia",
+    );
     expect(screen.getByText(/Espacio publicitario/i)).toBeInTheDocument();
 
-    // E. Navegación inferior
+    // F. Navegación inferior
     expect(screen.getByText("Inicio").closest("a")).toHaveAttribute("href", "/");
     expect(screen.getByText("Radio").closest("a")).toHaveAttribute("href", "/radio");
     expect(screen.getByText("Oración").closest("a")).toHaveAttribute("href", "/oraciones");

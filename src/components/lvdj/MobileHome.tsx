@@ -15,7 +15,7 @@ import { ChevronRight } from "lucide-react";
 import { DEFAULT_APP_CONFIG, getAppConfig } from "@/services/sheetsService";
 import { useAppTheme } from "@/features/theme/AppThemeSync";
 import { AdsenseAd } from "./AdsenseAd";
-import { AdvientoBanner, AdvientoSparkle } from "./AdvientoOrnaments";
+import { AdvientoSprig } from "./AdvientoOrnaments";
 import { BottomNav } from "./BottomNav";
 import { GospelCard } from "./GospelCard";
 import { Logo } from "./Logo";
@@ -116,58 +116,65 @@ export const MobileHome = () => {
       <div className="lvj-adviento-page relative min-h-screen overflow-x-hidden text-white">
         <main className="relative z-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {/*
-            El hero conserva la proporcion natural de la imagen (1200x896) para
-            que la corona, las velas y el nacimiento nunca se recorten en
-            telefonos de 320 a 430 px. Solo se limita la altura en pantallas
-            muy anchas para no empujar el contenido.
+            Cabecera de tres zonas: logotipo estacional, titulo liturgico y
+            mensaje del tiempo. Se mantiene fuera de la imagen para que el
+            Nacimiento nunca tape ni salga recortado.
           */}
-          <section className="relative aspect-[1200/896] max-h-[360px] w-full overflow-hidden">
+          {/*
+            Cabecera integrada sobre el cielo morado de adviento-hero para evitar
+            cortes horizontales y conservar las tres zonas de la referencia.
+          */}
+          <section className="relative aspect-[1200/980] min-h-[305px] max-h-[380px] w-full overflow-hidden">
             <img
               src={assets.heroImage}
-              alt="Corona de Adviento con cuatro velas encendidas"
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              alt="Corona de Adviento y Nacimiento de Jesús"
+              className="block h-full w-full object-cover object-[50%_76%]"
             />
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(24,7,42,0.62)_0%,rgba(24,7,42,0.06)_32%,rgba(34,11,58,0.88)_100%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#200A38] min-[380px]:h-20"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(24,7,42,0.82)_0%,rgba(27,8,46,0.34)_28%,transparent_48%,transparent_76%,rgba(32,10,56,0.94)_100%)]"
             />
 
-            {/* Encabezado: logo, titulo y descripcion en una sola fila flexible */}
-            <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] min-[360px]:gap-3 min-[360px]:px-3">
-              <Logo size="md" className="shrink-0 min-[360px]:[&>img]:h-16" />
-
-              <div className="flex min-w-0 max-w-[63%] flex-col items-end text-right min-[360px]:max-w-[60%]">
-                <div className="flex items-center gap-1 min-[360px]:gap-1.5">
-                  {assets.coronaImage ? (
-                    <img
-                      src={assets.coronaImage}
-                      alt="Corona de Adviento"
-                      className="lvj-adviento-corona-mask hidden h-10 w-10 shrink-0 object-contain drop-shadow-[0_0_12px_rgba(240,207,123,0.45)] min-[360px]:block min-[380px]:h-11 min-[380px]:w-11"
-                    />
-                  ) : null}
-                  <div className="relative">
-                    <AdvientoSparkle className="absolute -top-2 right-4 h-3 w-3 opacity-90 min-[360px]:right-6 min-[360px]:h-3.5 min-[360px]:w-3.5" />
-                    <h1 className="lvj-adviento-script text-[2rem] leading-[0.9] text-white drop-shadow-[0_2px_14px_rgba(240,207,123,0.45)] min-[360px]:text-[2.2rem] min-[380px]:text-[2.6rem] min-[380px]:leading-[0.88]">
-                      Adviento
-                    </h1>
-                  </div>
-                </div>
-                <p className="mt-1 w-full text-[10px] font-medium leading-[1.3] text-white/95 drop-shadow-[0_1px_6px_rgba(10,3,20,0.88)] min-[360px]:text-[11px] min-[380px]:max-w-[240px] min-[380px]:text-[11.5px] min-[380px]:leading-[1.35]">
-                  Tiempo de esperanza, vigilancia y preparaci&oacute;n para la venida del Se&ntilde;or.
-                </p>
+            <header className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] min-[360px]:gap-2.5 min-[380px]:gap-3">
+              <div className="relative flex shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(255,250,242,0.94)_0%,rgba(248,236,216,0.88)_62%,transparent_72%)] p-0.5 shadow-[0_0_16px_rgba(240,207,123,0.4)]">
+                <img
+                  src={assets.logoImage}
+                  alt="La Voz de Jesús"
+                  className="relative h-16 w-16 shrink-0 object-contain min-[380px]:h-[72px] min-[380px]:w-[72px]"
+                />
               </div>
-            </div>
+
+              <span
+                aria-hidden="true"
+                className="h-10 w-px shrink-0 bg-gradient-to-b from-transparent via-[#E6C260]/65 to-transparent"
+              />
+
+              <div className="flex min-w-0 shrink-0 flex-col items-center">
+                <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#F2D27A] min-[360px]:text-[10px]">
+                  Tiempo de
+                </span>
+                <h1 className="lvj-adviento-script text-[2rem] leading-[0.9] text-white drop-shadow-[0_2px_14px_rgba(240,207,123,0.45)] min-[380px]:text-[2.35rem]">
+                  Adviento
+                </h1>
+                <AdvientoSprig className="mt-0.5 h-2.5 w-16 min-[360px]:h-3 min-[360px]:w-20" />
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="h-10 w-px shrink-0 bg-gradient-to-b from-transparent via-[#E6C260]/65 to-transparent"
+              />
+
+              <p className="min-w-0 flex-1 text-[10px] font-medium leading-[1.3] text-white/95 drop-shadow-[0_1px_6px_rgba(10,3,20,0.88)] min-[360px]:text-[11px] min-[380px]:leading-[1.35]">
+                Tiempo de esperanza, vigilancia y preparaci&oacute;n para la venida del Se&ntilde;or.
+              </p>
+            </header>
           </section>
 
-          <section className="relative z-10 -mt-6 px-4">
+          <section className="relative z-10 -mt-5 px-4">
             <Link
               to="/capilla"
-              className="lvj-adviento-capilla-card group flex min-h-[78px] items-center gap-3 rounded-[18px] px-3 py-3 transition active:scale-[0.985] min-[360px]:min-h-[80px] min-[360px]:gap-3.5 min-[360px]:rounded-[20px] min-[360px]:px-3.5 min-[380px]:min-h-[80px] min-[380px]:gap-4 min-[380px]:px-4"
+              className="lvj-adviento-capilla-card group flex min-h-[78px] items-center gap-3 rounded-[18px] px-3 py-3 transition active:scale-[0.985] min-[360px]:min-h-[82px] min-[360px]:gap-3.5 min-[360px]:rounded-[20px] min-[360px]:px-3.5 min-[380px]:min-h-[88px] min-[380px]:gap-4 min-[380px]:px-4"
               aria-label="Entrar a la Capilla Virtual"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[radial-gradient(circle_at_35%_30%,#521B84,#280B43)] shadow-[0_6px_18px_rgba(35,11,59,0.45)] min-[360px]:h-14 min-[360px]:w-14">
@@ -197,19 +204,20 @@ export const MobileHome = () => {
             </Link>
           </section>
 
-          <section className="relative z-20 mt-6 px-4">
+          <section className="relative z-20 mt-5 px-4">
             <QuickAccess compact />
           </section>
 
-          <section className="mt-6 px-4">
-            <AdvientoBanner />
-          </section>
-
-          <section className="mt-4 px-4">
+          {/*
+            La tarjeta decorativa de Adviento (farol) se retira de la pantalla
+            de inicio: el componente permanece disponible para otros usos y el
+            recurso grafico no se elimina.
+          */}
+          <section className="mt-5 px-4">
             <GospelCard />
           </section>
 
-          <section className="mt-3 px-4 pb-28">
+          <section className="mt-3 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
             <MobileHomeAd isAdviento />
           </section>
         </main>

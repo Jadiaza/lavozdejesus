@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { getConfiguracion } from "@/services/sheetsService";
 import advientoHero from "@/assets/adviento/adviento-hero.webp";
+import advientoLogo from "@/assets/adviento/adviento-logo.webp";
 import advientoCorona from "@/assets/adviento/adviento-corona.webp";
 import advientoFarol from "@/assets/adviento/adviento-farol.webp";
 
@@ -11,6 +12,8 @@ export interface AppThemeAssets {
   heroImage: string;
   coronaImage: string;
   bannerImage: string;
+  /** Logotipo estacional de Adviento (variante; no sustituye al institucional). */
+  logoImage: string;
 }
 
 export interface AppThemeState {
@@ -204,6 +207,7 @@ function resolveSkinAssets(config: ThemeConfig, skin: AppSkinId): AppThemeAssets
       heroImage: config.hero_imagen_url?.trim() || "/mobile-monstrance.png",
       coronaImage: config.corona_imagen_url?.trim() || "",
       bannerImage: config.banner_imagen_url?.trim() || "",
+      logoImage: "",
     };
   }
 
@@ -211,6 +215,7 @@ function resolveSkinAssets(config: ThemeConfig, skin: AppSkinId): AppThemeAssets
     heroImage: config.hero_imagen_url?.trim() || advientoHero,
     coronaImage: config.corona_imagen_url?.trim() || advientoCorona,
     bannerImage: config.banner_imagen_url?.trim() || advientoFarol,
+    logoImage: advientoLogo,
   };
 }
 

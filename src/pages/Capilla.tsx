@@ -103,22 +103,22 @@ const Capilla = () => {
         logoUrl={capilla?.logo_url}
       />
 
-      <main className="relative z-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1440px] pb-28 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6 lg:px-6 xl:px-8">
         {cargando ? (
-          <section className="px-4 pt-2">
-            <div className="mx-auto grid aspect-video max-w-[430px] place-items-center rounded-[20px] border border-white/10 bg-[#07111c]/75 px-6 text-center text-sm leading-relaxed text-foreground/75 shadow-[0_22px_55px_rgba(0,0,0,0.3)]">
+          <section className="px-4 pt-2 lg:col-span-12">
+            <div className="mx-auto grid aspect-video max-w-[430px] md:max-w-[720px] lg:max-w-none place-items-center rounded-[20px] border border-white/10 bg-[#07111c]/75 px-6 text-center text-sm leading-relaxed text-foreground/75 shadow-[0_22px_55px_rgba(0,0,0,0.3)]">
               {mensajeCarga}
             </div>
           </section>
         ) : error || !capilla ? (
-          <section className="px-4 pt-2">
-            <div className="mx-auto grid aspect-video max-w-[430px] place-items-center rounded-[20px] border border-gold/20 bg-[#07111c]/75 px-6 text-center text-sm leading-relaxed text-foreground/75 shadow-[0_22px_55px_rgba(0,0,0,0.3)]">
+          <section className="px-4 pt-2 lg:col-span-12">
+            <div className="mx-auto grid aspect-video max-w-[430px] md:max-w-[720px] lg:max-w-none place-items-center rounded-[20px] border border-gold/20 bg-[#07111c]/75 px-6 text-center text-sm leading-relaxed text-foreground/75 shadow-[0_22px_55px_rgba(0,0,0,0.3)]">
               {mensajeError}
             </div>
           </section>
         ) : (
           <>
-            <div className="[&_section]:pt-2 [&_section>div]:rounded-[20px] [&_section>div]:border-white/10 [&_section>div]:shadow-[0_22px_55px_rgba(0,0,0,0.34)] [&_section>div>div:nth-child(2)]:hidden [&_.pointer-events-none.absolute.right-4.top-4]:border [&_.pointer-events-none.absolute.right-4.top-4]:border-gold/25 [&_.pointer-events-none.absolute.right-4.top-4]:bg-black/55 [&_.pointer-events-none.absolute.right-4.top-4]:px-2.5 [&_.pointer-events-none.absolute.right-4.top-4]:py-1.5 [&_.pointer-events-none.absolute.right-4.top-4]:text-[10px] [&_.pointer-events-none.absolute.right-4.top-4]:text-gold [&_.pointer-events-none.absolute.right-4.top-4_span]:bg-gold [&_.pointer-events-none.absolute.right-4.top-4_span]:shadow-none">
+            <div className="lg:col-span-8 [&_section]:pt-2 [&_section>div]:rounded-[20px] [&_section>div]:border-white/10 [&_section>div]:shadow-[0_22px_55px_rgba(0,0,0,0.34)] [&_section>div>div:nth-child(2)]:hidden [&_.pointer-events-none.absolute.right-4.top-4]:border [&_.pointer-events-none.absolute.right-4.top-4]:border-gold/25 [&_.pointer-events-none.absolute.right-4.top-4]:bg-black/55 [&_.pointer-events-none.absolute.right-4.top-4]:px-2.5 [&_.pointer-events-none.absolute.right-4.top-4]:py-1.5 [&_.pointer-events-none.absolute.right-4.top-4]:text-[10px] [&_.pointer-events-none.absolute.right-4.top-4]:text-gold [&_.pointer-events-none.absolute.right-4.top-4_span]:bg-gold [&_.pointer-events-none.absolute.right-4.top-4_span]:shadow-none">
               <CapillaVideo
                 nombre={nombre}
                 ciudad=""
@@ -132,10 +132,10 @@ const Capilla = () => {
         )}
 
         {mostrarIntenciones ? (
-          <>
+          <div className="lg:col-span-4 lg:pt-2">
             <PrayerForm />
             <PrayerWall />
-          </>
+          </div>
         ) : null}
       </main>
 

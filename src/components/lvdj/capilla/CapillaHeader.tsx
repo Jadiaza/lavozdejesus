@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import { ArrowLeft, Maximize2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -88,7 +88,7 @@ export const CapillaHeader = ({
 
   return (
     <header className="relative z-30 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-      <div className="mx-auto flex max-w-[430px] items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#07111c]/55 p-2.5 shadow-[0_12px_35px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[430px] items-center md:max-w-[720px] lg:max-w-[1440px] gap-3 rounded-2xl border border-white/[0.06] bg-[#07111c]/55 p-2.5 shadow-[0_12px_35px_rgba(0,0,0,0.18)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => navigate(-1)}

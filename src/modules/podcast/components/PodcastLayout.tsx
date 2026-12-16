@@ -15,7 +15,7 @@ export default function PodcastLayout({ children, backTo }: PodcastLayoutProps) 
       <div className="pointer-events-none fixed inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent" />
 
       <header className="sticky top-0 z-40 border-b border-[#D4AF37]/12 bg-[#050505]/94 shadow-[0_12px_34px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-        <div className="mx-auto flex h-[4.35rem] w-full max-w-[430px] items-center justify-between px-4 md:max-w-4xl">
+        <div className="mx-auto flex h-[4.35rem] w-full max-w-[430px] items-center justify-between px-4 md:max-w-4xl lg:max-w-6xl">
           <div className="flex min-w-0 items-center gap-3">
             {backTo ? (
               <Link
@@ -51,7 +51,7 @@ export default function PodcastLayout({ children, backTo }: PodcastLayoutProps) 
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-[430px] px-4 pb-8 md:max-w-4xl">
+      <main className="relative z-10 mx-auto w-full max-w-[430px] px-4 pb-8 md:max-w-4xl lg:max-w-6xl">
         {children}
       </main>
 

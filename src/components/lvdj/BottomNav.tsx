@@ -64,17 +64,11 @@ export const BottomNav = ({
       aria-label="Navegación principal"
       className="fixed inset-x-0 bottom-0 z-[9998] w-full max-w-full overflow-x-hidden xl:hidden"
     >
-      <div
-        className={`mx-auto w-full max-w-[430px] ${
-          isAdviento
-            ? "max-md:px-3 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-            : ""
-        }`}
-      >
+      <div className="mx-auto w-full max-w-[430px] md:max-w-2xl">
         <div
           className={
             isAdviento
-              ? "lvj-adviento-nav px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl max-md:rounded-[20px] max-md:border max-md:border-[#E0BA5C]/45 max-md:pb-2.5 max-md:!shadow-[0_10px_30px_rgba(8,2,16,0.55)]"
+              ? "lvj-adviento-nav rounded-t-[20px] border-x border-t border-[#E0BA5C]/40 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
               : "border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
           }
           style={
@@ -117,11 +111,9 @@ export const BottomNav = ({
                   <span
                     className={`text-[10px] ${
                       isAdviento
-                        ? `max-md:text-[10.5px] ${
-                            active
-                              ? "font-semibold text-[#F0CF7B]"
-                              : "font-medium text-white/95"
-                          }`
+                        ? active
+                          ? "font-medium text-[#F0CF7B]"
+                          : "text-white/95"
                         : active
                           ? "font-medium text-[var(--lvj-nav-text-active)]"
                           : "text-[var(--lvj-nav-text-inactive)]"

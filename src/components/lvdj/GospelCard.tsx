@@ -35,7 +35,7 @@ export const GospelCard = ({
   onRead,
   readHref = "/lecturas-del-dia",
   className = "",
-  compact: _compact,
+  compact = false,
 }: GospelCardProps) => {
   const { isAdviento } = useAppTheme();
   const [lectioPhrase, setLectioPhrase] = useState("");
@@ -91,6 +91,66 @@ export const GospelCard = ({
   const referencia = palabraDisplay.referencia || lectioReference;
   const actionClassName =
     "shrink-0 inline-flex items-center gap-1 gold-border rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold hover:bg-gold/10 transition";
+
+  if (compact) {
+    const compactActionClass =
+      "shrink-0 inline-flex items-center gap-1 rounded-full border border-[#E6C260]/60 bg-black/30 px-3 py-1 text-[11px] font-semibold text-[#F0C955] transition hover:bg-[#E6C260]/15";
+
+    return (
+      <article
+        className={`relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 ${
+          isAdviento
+            ? "border border-[#E2BB5E]/45 bg-[#260D42]/85 shadow-[0_14px_34px_rgba(10,3,20,0.45)]"
+            : "border border-[#D4AF37]/25 bg-[#09162B]/90 shadow-[0_16px_40px_rgba(2,6,18,0.55)]"
+        } ${className}`}
+      >
+        <div className="absolute inset-0">
+          <img
+            src={bible}
+            alt=""
+            className="h-full w-full object-cover object-right opacity-80"
+          />
+          <div
+            className={
+              isAdviento
+                ? "absolute inset-0 bg-[linear-gradient(90deg,rgba(27,8,46,0.95)_0%,rgba(43,16,71,0.78)_52%,rgba(27,8,46,0.28)_100%)]"
+                : "absolute inset-0 bg-[linear-gradient(90deg,rgba(7,16,34,0.95)_0%,rgba(7,16,34,0.8)_50%,rgba(7,16,34,0.26)_100%)]"
+            }
+          />
+        </div>
+
+        <div className="relative z-10">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 shrink-0 text-[#F0C955]" />
+            <span className="text-sm font-bold text-[#F0C955]">
+              Palabra para Hoy
+            </span>
+          </div>
+
+          <p className="mt-3 line-clamp-3 text-left text-xs italic leading-relaxed text-white/90">
+            {palabraDisplay.frase}
+          </p>
+        </div>
+
+        <div className="relative z-10 mt-4 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-[#F0C955]">
+            {referencia || "Evangelio"}
+          </span>
+          {onRead ? (
+            <button onClick={onRead} className={compactActionClass}>
+              Leer reflexión
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <Link to={readHref} className={compactActionClass}>
+              Leer reflexión
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article

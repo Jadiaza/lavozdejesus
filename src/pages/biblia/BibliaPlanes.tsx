@@ -224,7 +224,7 @@ export default function BibliaPlanes() {
               </p>
             </div>
 
-            <div className="space-y-2.5 pb-1">
+            <div className="space-y-2.5 pb-1 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
               {otherPlans.map((plan) => (
                 <Link
                   key={plan.id}

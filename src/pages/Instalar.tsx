@@ -113,7 +113,7 @@ export default function Instalar() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_22%,rgba(194,137,43,.24),transparent_48%)]" />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-24px)] w-full max-w-[430px] flex-col items-center justify-between gap-3 text-center sm:max-w-lg sm:justify-center sm:gap-5">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-24px)] w-full max-w-[430px] flex-col items-center justify-between gap-3 text-center sm:max-w-lg lg:max-w-2xl sm:justify-center sm:gap-5">
         <header className="shrink-0 pt-1">
           <h1 className="font-serif text-[clamp(2.2rem,8.5vw,3.8rem)] font-bold leading-none tracking-tight"><span className="text-[#D4AF37]">LVJ</span><span className="text-[#FFF5DE]">PRAYER</span></h1>
           <div className="mx-auto mt-2 h-[2px] w-[min(48vw,230px)] bg-[#D4AF37]" />

@@ -107,10 +107,10 @@ const PrayerNav = ({ active = "Oraciones", theme = "oscuro" }: { active?: string
     active: sharedTheme.accent,
     border: sharedTheme.border,
   };
-  return <nav style={{ backgroundColor: palette.background, borderColor: palette.border }} className="fixed inset-x-0 bottom-0 z-30 mx-auto min-h-[4.4rem] max-w-[430px] border-t px-2 pb-[max(.65rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_rgba(0,0,0,.12)]"><div className="flex justify-around">{items.map(([Icon, label, to]) => <Link key={label} to={to} onClick={tactileFeedback} style={{ color: active === label ? palette.active : palette.inactive }} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-[9px] font-medium transition active:scale-95"><Icon className="h-[20px] w-[20px]" strokeWidth={active === label ? 2.3 : 1.65} />{label}</Link>)}</div></nav>;
+  return <nav style={{ backgroundColor: palette.background, borderColor: palette.border }} className="fixed inset-x-0 bottom-0 z-30 mx-auto min-h-[4.4rem] max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl border-t px-2 pb-[max(.65rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_rgba(0,0,0,.12)]"><div className="flex justify-around">{items.map(([Icon, label, to]) => <Link key={label} to={to} onClick={tactileFeedback} style={{ color: active === label ? palette.active : palette.inactive }} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-[9px] font-medium transition active:scale-95"><Icon className="h-[20px] w-[20px]" strokeWidth={active === label ? 2.3 : 1.65} />{label}</Link>)}</div></nav>;
 };
 
-const Shell = ({ children, title, active, back }: { children: ReactNode; title: string; active?: string; back?: boolean }) => <div className="min-h-screen bg-[#050b12] text-[#f5f0e6]"><div className="mx-auto min-h-screen max-w-[520px] border-x border-white/5 bg-[radial-gradient(circle_at_top,rgba(197,139,35,.10),transparent_30%)]"><Header title={title} back={back} /><main className="px-4 pb-24 pt-4">{children}</main><PrayerNav active={active} /></div></div>;
+const Shell = ({ children, title, active, back }: { children: ReactNode; title: string; active?: string; back?: boolean }) => <div className="min-h-screen bg-[#050b12] text-[#f5f0e6]"><div className="mx-auto min-h-screen max-w-[520px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl border-x border-white/5 bg-[radial-gradient(circle_at_top,rgba(197,139,35,.10),transparent_30%)]"><Header title={title} back={back} /><main className="px-4 pb-24 pt-4">{children}</main><PrayerNav active={active} /></div></div>;
 
 export default function Oraciones() {
   const recommendedHour = recommendedLiturgyHour();
@@ -122,7 +122,7 @@ export default function Oraciones() {
   ] as const;
 
   return <div className="min-h-dvh bg-[#02080d] text-[#f5f0e6]">
-    <div className="relative mx-auto flex h-dvh min-h-[36rem] w-full max-w-[430px] flex-col overflow-hidden border-x border-white/[0.04] bg-[radial-gradient(circle_at_50%_-8%,rgba(32,83,101,.21),transparent_34%),radial-gradient(circle_at_50%_68%,rgba(190,133,30,.055),transparent_36%),linear-gradient(180deg,#06131b_0%,#02080d_100%)] shadow-[0_0_45px_rgba(0,0,0,.65)]">
+    <div className="relative mx-auto flex h-dvh min-h-[36rem] w-full max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl flex-col overflow-hidden border-x border-white/[0.04] bg-[radial-gradient(circle_at_50%_-8%,rgba(32,83,101,.21),transparent_34%),radial-gradient(circle_at_50%_68%,rgba(190,133,30,.055),transparent_36%),linear-gradient(180deg,#06131b_0%,#02080d_100%)] shadow-[0_0_45px_rgba(0,0,0,.65)]">
       <div aria-hidden="true" style={{ backgroundImage: `url(${liturgyHoursHero})`, backgroundSize: "auto 64dvh", backgroundPosition: "right top" }} className="pointer-events-none absolute inset-x-0 top-0 h-[74dvh] bg-no-repeat opacity-90" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(2,9,14,.78)_0%,rgba(2,8,12,.28)_22%,rgba(2,8,12,.40)_46%,#02080d_72%,#02080d_100%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(1,6,9,.83)_0%,rgba(2,7,10,.48)_50%,rgba(2,7,10,.12)_100%)]" />
@@ -138,7 +138,7 @@ export default function Oraciones() {
           </div>
         </Link>
 
-        <div className="mt-auto grid grid-cols-2 gap-2.5 pt-2">{homeItems.map(([label, to, Icon]) => <Link key={label} to={to} onClick={tactileFeedback} className="group relative flex min-h-[clamp(3.8rem,8.7dvh,4.55rem)] items-center gap-2.5 overflow-hidden rounded-[0.85rem] border border-[#2b3b44] bg-[linear-gradient(145deg,rgba(18,33,42,.94)_0%,rgba(9,19,26,.96)_100%)] px-[clamp(.7rem,3.5vw,.95rem)] py-2 shadow-[inset_0_1px_0_rgba(255,255,255,.035),0_7px_18px_rgba(0,0,0,.28)] backdrop-blur-md transition hover:border-[#d8a740]/55 active:scale-[.975]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d8a740]/25 bg-[#d8a740]/[0.07]"><Icon className="h-6 w-6 text-[#f2c544] transition group-hover:drop-shadow-[0_0_8px_rgba(241,195,61,.4)]" strokeWidth={1.8} /></span><span className="min-w-0 text-[clamp(.66rem,3vw,.79rem)] font-semibold leading-[1.16] text-white/95">{label}</span></Link>)}</div>
+        <div className="mt-auto grid grid-cols-2 gap-2.5 pt-2 lg:grid-cols-4">{homeItems.map(([label, to, Icon]) => <Link key={label} to={to} onClick={tactileFeedback} className="group relative flex min-h-[clamp(3.8rem,8.7dvh,4.55rem)] items-center gap-2.5 overflow-hidden rounded-[0.85rem] border border-[#2b3b44] bg-[linear-gradient(145deg,rgba(18,33,42,.94)_0%,rgba(9,19,26,.96)_100%)] px-[clamp(.7rem,3.5vw,.95rem)] py-2 shadow-[inset_0_1px_0_rgba(255,255,255,.035),0_7px_18px_rgba(0,0,0,.28)] backdrop-blur-md transition hover:border-[#d8a740]/55 active:scale-[.975]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d8a740]/25 bg-[#d8a740]/[0.07]"><Icon className="h-6 w-6 text-[#f2c544] transition group-hover:drop-shadow-[0_0_8px_rgba(241,195,61,.4)]" strokeWidth={1.8} /></span><span className="min-w-0 text-[clamp(.66rem,3vw,.79rem)] font-semibold leading-[1.16] text-white/95">{label}</span></Link>)}</div>
       </main>
       <PrayerNav active="Oraciones" />
     </div>
@@ -147,7 +147,7 @@ export default function Oraciones() {
 
 export function LiturgiaHoras() {
   return <Shell title="Liturgia de las Horas" active="Liturgia"><div className="mb-4 text-center"><p className="text-sm font-semibold capitalize">{todayLabel()}</p><div className="mt-3 flex justify-center"><span className="rounded-full bg-emerald-900/60 px-4 py-1 text-[11px] text-emerald-200">Liturgia del día</span></div></div>
-    <div className="space-y-2">{hours.map(([id, name, time, Icon]) => <Link key={id} to={`/oraciones/liturgia/${id}`} className="flex items-center rounded-xl border border-white/10 bg-[#111b23] px-4 py-3"><Icon className="mr-3 h-5 w-5 text-[#efbd52]" /><span className="flex-1"><b className="block text-sm">{name}</b><small className="text-white/55">{time}</small></span><ChevronRight className="h-5 w-5" /></Link>)}</div>
+    <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{hours.map(([id, name, time, Icon]) => <Link key={id} to={`/oraciones/liturgia/${id}`} className="flex items-center rounded-xl border border-white/10 bg-[#111b23] px-4 py-3"><Icon className="mr-3 h-5 w-5 text-[#efbd52]" /><span className="flex-1"><b className="block text-sm">{name}</b><small className="text-white/55">{time}</small></span><ChevronRight className="h-5 w-5" /></Link>)}</div>
     <p className="mt-4 text-center text-[10px] text-white/45">Contenido diario ofrecido por Liturgia de las Horas</p>
   </Shell>;
 }
@@ -218,7 +218,7 @@ export function LiturgiaReader() {
   })).filter((section) => section.contenido.length > 0) ?? [];
 
   return <div style={{ backgroundColor: readingTheme.background, color: readingTheme.color }} className="min-h-dvh transition-colors duration-300">
-    <div style={{ backgroundColor: readingTheme.background }} className="mx-auto min-h-dvh max-w-[430px] border-x border-current/[0.04] transition-colors duration-300">
+    <div style={{ backgroundColor: readingTheme.background }} className="mx-auto min-h-dvh max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl border-x border-current/[0.04] transition-colors duration-300">
       <header style={{ backgroundColor: readingTheme.header, borderColor: `${readingTheme.accent}33` }} className="sticky top-0 z-30 grid h-[4.25rem] grid-cols-[3.5rem_1fr_3.5rem] items-center border-b px-3 backdrop-blur-xl transition-colors duration-300">
         <button type="button" onClick={() => navigate(-1)} aria-label="Volver" style={{ color: readingTheme.accent }} className="flex h-11 w-11 items-center justify-center"><ArrowLeft className="h-7 w-7" /></button>
         <div className="min-w-0 text-center"><Sparkles style={{ color: readingTheme.accent }} className="mx-auto h-4 w-4" /><h1 style={{ color: readingTheme.accent }} className="truncate text-sm font-bold uppercase tracking-wide">{data[1]}</h1></div>
@@ -254,7 +254,7 @@ export function LiturgiaReader() {
 }
 
 export function OracionCategorias() {
-  return <Shell title="Categorías"><div className="grid grid-cols-3 gap-2">{categories.map(([label, id, icon]) => <Link key={id} to={id === "peticion" ? "/oraciones/peticion" : `/oraciones/categoria/${id}`} className="flex aspect-square flex-col items-center justify-center rounded-xl border border-white/10 bg-[#111b23] p-2 text-center"><span className="text-3xl text-[#efbd52]">{icon}</span><span className="mt-2 text-[9px] font-semibold leading-tight">{label}</span></Link>)}</div></Shell>;
+  return <Shell title="Categorías"><div className="grid grid-cols-3 gap-2 md:grid-cols-4 lg:grid-cols-6">{categories.map(([label, id, icon]) => <Link key={id} to={id === "peticion" ? "/oraciones/peticion" : `/oraciones/categoria/${id}`} className="flex aspect-square flex-col items-center justify-center rounded-xl border border-white/10 bg-[#111b23] p-2 text-center"><span className="text-3xl text-[#efbd52]">{icon}</span><span className="mt-2 text-[9px] font-semibold leading-tight">{label}</span></Link>)}</div></Shell>;
 }
 
 export function OracionLista() {
@@ -400,7 +400,7 @@ export function OracionDetalle() {
   };
 
   return <div style={{ backgroundColor: readingTheme.background, color: readingTheme.color }} className="min-h-dvh transition-colors duration-300">
-    <div style={{ backgroundColor: readingTheme.background }} className="mx-auto min-h-dvh max-w-[430px] border-x border-current/[0.04] transition-colors duration-300">
+    <div style={{ backgroundColor: readingTheme.background }} className="mx-auto min-h-dvh max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl border-x border-current/[0.04] transition-colors duration-300">
       <header style={{ backgroundColor: readingTheme.header }} className="sticky top-0 z-30 flex h-16 items-center justify-between px-4 backdrop-blur-xl transition-colors duration-300">
         <button type="button" onClick={() => navigate(-1)} aria-label="Volver" style={{ color: titleColor }} className="flex h-11 w-11 items-center justify-center"><ArrowLeft className="h-7 w-7" /></button>
         <button type="button" onClick={() => setFormatOpen(true)} aria-label="Formato de lectura" style={{ color: titleColor }} className="flex h-11 min-w-11 items-center justify-center font-serif text-2xl font-semibold">Aa</button>
@@ -454,7 +454,7 @@ export function DevocionesPage() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_-8%,rgba(212,175,55,0.18),transparent_30%),radial-gradient(circle_at_50%_100%,rgba(212,175,55,0.08),transparent_36%),linear-gradient(180deg,#050505_0%,#090909_52%,#050505_100%)]" />
       <div className="pointer-events-none fixed inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent" />
 
-      <div className="relative z-10 mx-auto min-h-dvh w-full max-w-[430px] border-x border-white/5">
+      <div className="relative z-10 mx-auto min-h-dvh w-full max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl border-x border-white/5">
         <header className="sticky top-0 z-40 border-b border-[#D4AF37]/15 bg-[#050505]/92 shadow-[0_14px_38px_rgba(0,0,0,0.5)] backdrop-blur-xl">
           <div className="mx-auto flex w-full items-center gap-3 px-4 py-3">
             <div className="flex items-center gap-2">
@@ -470,7 +470,7 @@ export function DevocionesPage() {
         </header>
 
         <main className="relative z-10 px-3 pb-8 pt-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {cards.map((item) => (
               <Link key={item.slug} to={`/oraciones/devociones/${item.slug}`} className="group overflow-hidden rounded-2xl border border-[#d8a740]/65 bg-[#0d1922] shadow-[0_8px_20px_rgba(0,0,0,.28)] active:scale-[.98]">
                 {item.imagen ? (
@@ -517,7 +517,7 @@ export function DevocionDetalle() {
     ];
 
     return <div className="min-h-dvh bg-[#02080d] text-[#f5f0e6]">
-      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden border-x border-white/[0.04] bg-[#02080d]">
+      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl overflow-hidden border-x border-white/[0.04] bg-[#02080d]">
         <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#d8a740]/20 bg-[#050b12]/95 px-4 backdrop-blur">
           <Link to="/oraciones/devociones" aria-label="Volver a devociones" className="rounded-full p-2 text-white/80"><ArrowLeft className="h-6 w-6" /></Link>
           <div className="min-w-0 flex-1 pl-2">
@@ -548,7 +548,7 @@ export function DevocionDetalle() {
   }
 
   const title = slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-  return <Shell title={title}>{loading ? <div className="flex min-h-48 items-center justify-center"><LoaderCircle className="h-7 w-7 animate-spin text-[#efbd52]" /></div> : items.length ? <div className="space-y-3">{items.map((prayer) => <Link key={prayer.id} to={`/oraciones/oracion/${prayer.id}`} className="flex items-center rounded-xl border border-white/10 bg-[#111b23] p-4"><HandHeart className="mr-3 h-6 w-6 text-[#efbd52]" /><span className="min-w-0 flex-1"><b className="block text-sm">{prayer.titulo}</b><small className="mt-1 block text-[10px] text-white/50">{prayer.subtitulo}</small></span><ChevronRight className="h-5 w-5 text-[#efbd52]" /></Link>)}</div> : <div className="rounded-2xl border border-[#d8a740]/25 bg-[#111b23] p-7 text-center text-sm leading-relaxed text-white/60">Esta colección está preparada para recibir sus oraciones, rosarios, letanías y novenas.</div>}</Shell>;
+  return <Shell title={title}>{loading ? <div className="flex min-h-48 items-center justify-center"><LoaderCircle className="h-7 w-7 animate-spin text-[#efbd52]" /></div> : items.length ? <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{items.map((prayer) => <Link key={prayer.id} to={`/oraciones/oracion/${prayer.id}`} className="flex items-center rounded-xl border border-white/10 bg-[#111b23] p-4"><HandHeart className="mr-3 h-6 w-6 text-[#efbd52]" /><span className="min-w-0 flex-1"><b className="block text-sm">{prayer.titulo}</b><small className="mt-1 block text-[10px] text-white/50">{prayer.subtitulo}</small></span><ChevronRight className="h-5 w-5 text-[#efbd52]" /></Link>)}</div> : <div className="rounded-2xl border border-[#d8a740]/25 bg-[#111b23] p-7 text-center text-sm leading-relaxed text-white/60">Esta colección está preparada para recibir sus oraciones, rosarios, letanías y novenas.</div>}</Shell>;
 }
 
 export function MisOraciones() {
@@ -591,7 +591,7 @@ export function MisOraciones() {
     </div>
     {loading ? <div className="flex min-h-48 items-center justify-center"><LoaderCircle className="h-7 w-7 animate-spin text-[#efbd52]" /></div> : null}
     {!loading && items.length === 0 ? <div className="rounded-2xl border border-white/10 bg-[#111b23] p-8 text-center text-sm leading-relaxed text-white/60">{emptyMessage}</div> : null}
-    {!loading && items.length ? <div className="space-y-3">{items.map((prayer) => <Link key={prayer.id} to={`/oraciones/oracion/${prayer.id}`} className="flex min-h-[4.8rem] items-center rounded-2xl border border-white/10 bg-[#111b23] p-4 active:scale-[.985]"><span className="mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#efbd52]/30 bg-[#efbd52]/10"><HandHeart className="h-5 w-5 text-[#efbd52]" /></span><span className="min-w-0 flex-1"><b className="block text-sm">{prayer.titulo}</b>{prayer.subtitulo ? <small className="mt-1 line-clamp-2 block text-[10px] leading-relaxed text-white/50">{prayer.subtitulo}</small> : null}</span><ChevronRight className="ml-2 h-5 w-5 shrink-0 text-[#efbd52]" /></Link>)}</div> : null}
+    {!loading && items.length ? <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{items.map((prayer) => <Link key={prayer.id} to={`/oraciones/oracion/${prayer.id}`} className="flex min-h-[4.8rem] items-center rounded-2xl border border-white/10 bg-[#111b23] p-4 active:scale-[.985]"><span className="mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#efbd52]/30 bg-[#efbd52]/10"><HandHeart className="h-5 w-5 text-[#efbd52]" /></span><span className="min-w-0 flex-1"><b className="block text-sm">{prayer.titulo}</b>{prayer.subtitulo ? <small className="mt-1 line-clamp-2 block text-[10px] leading-relaxed text-white/50">{prayer.subtitulo}</small> : null}</span><ChevronRight className="ml-2 h-5 w-5 shrink-0 text-[#efbd52]" /></Link>)}</div> : null}
   </Shell>;
 }
 

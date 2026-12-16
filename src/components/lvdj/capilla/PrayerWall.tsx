@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPeticiones, PrayerPetition } from "@/services/sheetsService";
 import { PrayerCard } from "./PrayerCard";
@@ -33,7 +33,7 @@ export const PrayerWall = () => {
 
   return (
     <section className="px-4 pb-28 pt-4">
-      <div className="mx-auto max-w-[430px] space-y-2.5">
+      <div className="mx-auto max-w-[430px] space-y-2.5 md:max-w-[720px] lg:max-w-none">
         {pending.map((item) => <PrayerCard key={`pending-${item.id}`} item={item} pending />)}
         {loading ? <p className="py-4 text-center text-sm text-foreground/60">Cargando intenciones...</p> : null}
         {error ? <p className="py-4 text-center text-sm text-foreground/60">{error}</p> : null}
