@@ -108,10 +108,21 @@ function InstallOnlyGuard({ children }: { children: ReactNode }) {
   const isTvDevice =
     /Android\s*TV|Google\s*TV|GoogleTV|SmartTV|SMART-TV|BRAVIA|Fire\s*TV|AFT[A-Z0-9]+|HbbTV|NetCast|Tizen|webOS|Web0S/i.test(ua);
 
+  const isAppleTablet =
+    /iPad/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  // Algunos navegadores de Smart TV no incluyen "Android TV" en el user-agent.
+  // La pantalla amplia sin entrada táctil identifica también esos televisores
+  // y los computadores, sin afectar teléfonos ni tabletas táctiles.
+  const isLargeScreenWithoutTouch =
+    Math.max(window.innerWidth, window.screen.width) >= 1024 &&
+    navigator.maxTouchPoints === 0;
+
   const isMobileOrTablet =
     !isTvDevice &&
-    (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+    !isLargeScreenWithoutTouch &&
+    (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) || isAppleTablet);
 
   // La instalación obligatoria aplica únicamente a móviles y tabletas.
   // PC y televisores acceden directamente a la aplicación.
