@@ -30,4 +30,10 @@ const renderApp = () => {
 // de acceso de los módulos.
 renderApp();
 
+// Retirar el splash después de iniciar React. Algunos navegadores integrados
+// de Android TV no completan las animaciones CSS del splash de forma fiable.
+window.setTimeout(() => {
+  document.querySelector("[data-initial-splash='true']")?.remove();
+}, 1800);
+
 registerSW();
