@@ -102,12 +102,22 @@ function InstallOnlyGuard({ children }: { children: ReactNode }) {
   const standalone = window.matchMedia("(display-mode: standalone)").matches ||
     Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
   const ua = navigator.userAgent;
+
+  // Los televisores pueden identificarse como Android, pero no deben recibir
+  // la pantalla de instalación diseñada para teléfonos y tabletas.
+  const isTvDevice =
+    /Android\s*TV|Google\s*TV|GoogleTV|SmartTV|SMART-TV|BRAVIA|Fire\s*TV|AFT[A-Z0-9]+|HbbTV|NetCast|Tizen|webOS|Web0S/i.test(ua);
+
   const isMobileOrTablet =
-    /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    !isTvDevice &&
+    (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
   // La instalación obligatoria aplica únicamente a móviles y tabletas.
-  // En ordenadores de escritorio o portátiles se permite navegar normalmente.
+  // PC y televisores acceden directamente a la aplicación.
+  if (!isMobileOrTablet && location.pathname === "/instalar") {
+    return <Navigate to="/" replace />;
+  }
   if (isMobileOrTablet && !standalone && location.pathname !== "/instalar") {
     return <Navigate to="/instalar" replace />;
   }
