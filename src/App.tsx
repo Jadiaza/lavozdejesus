@@ -115,13 +115,25 @@ function InstallOnlyGuard({ children }: { children: ReactNode }) {
   // Algunos navegadores de Smart TV no incluyen "Android TV" en el user-agent.
   // La pantalla amplia sin entrada táctil identifica también esos televisores
   // y los computadores, sin afectar teléfonos ni tabletas táctiles.
+  const screenWidth = Math.max(window.innerWidth, window.screen.width);
+  const screenHeight = Math.max(window.innerHeight, window.screen.height);
+  const isWideLandscapeScreen = screenWidth >= 900 && screenWidth / Math.max(screenHeight, 1) >= 1.3;
+
   const isLargeScreenWithoutTouch =
-    Math.max(window.innerWidth, window.screen.width) >= 1024 &&
-    navigator.maxTouchPoints === 0;
+    screenWidth >= 1024 && navigator.maxTouchPoints === 0;
+
+  // Downloader y algunos navegadores de TV usan un user-agent Android genérico.
+  // En televisores el viewport suele ser ancho y horizontal, con cero o un
+  // punto táctil (el control remoto), a diferencia de móviles y tabletas.
+  const isAndroidTvBrowser =
+    /Android/i.test(ua) &&
+    isWideLandscapeScreen &&
+    navigator.maxTouchPoints <= 1;
 
   const isMobileOrTablet =
     !isTvDevice &&
     !isLargeScreenWithoutTouch &&
+    !isAndroidTvBrowser &&
     (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) || isAppleTablet);
 
   // La instalación obligatoria aplica únicamente a móviles y tabletas.
