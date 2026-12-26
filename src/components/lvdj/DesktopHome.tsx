@@ -151,7 +151,7 @@ const fallbackSchedule: ProgramacionRadio[] = [
 ];
 
 export const DesktopHome = () => {
-  const { isAdviento, assets } = useAppTheme();
+  const { isAdviento, isNavidad, assets, bibleText, bibleReference } = useAppTheme();
   const radio = useContext(RadioPlayerContext);
   const navigate = useNavigate();
 
@@ -160,6 +160,20 @@ export const DesktopHome = () => {
   const [now, setNow] = useState(() => new Date());
   const [searchQuery, setSearchQuery] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [navidadSlide, setNavidadSlide] = useState(0);
+  const navidadSlides = assets.carouselImages.length ? assets.carouselImages : [assets.heroImage];
+
+  useEffect(() => {
+    setNavidadSlide(0);
+  }, [navidadSlides.length]);
+
+  useEffect(() => {
+    if (!isNavidad || navidadSlides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setNavidadSlide((prev) => (prev + 1) % navidadSlides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [isNavidad, navidadSlides.length]);
 
   useEffect(() => {
     let mounted = true;
@@ -223,17 +237,23 @@ export const DesktopHome = () => {
     year: "numeric",
   });
 
-  const surfaceCardClass = isAdviento
-    ? "border border-[#E2BB5E]/45 bg-[#260D42]/80 shadow-[0_14px_34px_rgba(10,3,20,0.45)]"
-    : "border border-[#D4AF37]/22 bg-[#09162B]/85 shadow-[0_16px_40px_rgba(2,6,18,0.55)]";
+  const surfaceCardClass = isNavidad
+    ? "border border-[#E8BC55]/45 bg-[#102F55]/85 shadow-[0_14px_34px_rgba(3,10,24,0.5)]"
+    : isAdviento
+      ? "border border-[#E2BB5E]/45 bg-[#260D42]/80 shadow-[0_14px_34px_rgba(10,3,20,0.45)]"
+      : "border border-[#D4AF37]/22 bg-[#09162B]/85 shadow-[0_16px_40px_rgba(2,6,18,0.55)]";
 
-  const sidebarBgClass = isAdviento
-    ? "border-r border-[#E2BB5E]/25 bg-[#160626]/95"
-    : "border-r border-[#D4AF37]/20 bg-[linear-gradient(180deg,#08152B_0%,#050E1E_65%,#061124_100%)]";
+  const sidebarBgClass = isNavidad
+    ? "border-r border-[#E8BC55]/25 bg-[linear-gradient(180deg,#09264A_0%,#06152C_70%,#06152C_100%)]"
+    : isAdviento
+      ? "border-r border-[#E2BB5E]/25 bg-[#160626]/95"
+      : "border-r border-[#D4AF37]/20 bg-[linear-gradient(180deg,#08152B_0%,#050E1E_65%,#061124_100%)]";
 
-  const activePillClass = isAdviento
-    ? "bg-gradient-to-r from-[#E6C260] to-[#C89B32] text-[#1B092E] font-bold shadow-[0_6px_20px_rgba(230,194,96,0.3)]"
-    : "bg-gradient-to-r from-[#F4CD55] via-[#E5B83B] to-[#C89422] text-[#081021] font-bold shadow-[0_8px_22px_rgba(212,175,55,0.32)]";
+  const activePillClass = isNavidad
+    ? "bg-gradient-to-r from-[#FFD978] via-[#E8BC55] to-[#C89422] text-[#06152C] font-bold shadow-[0_8px_22px_rgba(232,188,85,0.32)]"
+    : isAdviento
+      ? "bg-gradient-to-r from-[#E6C260] to-[#C89B32] text-[#1B092E] font-bold shadow-[0_6px_20px_rgba(230,194,96,0.3)]"
+      : "bg-gradient-to-r from-[#F4CD55] via-[#E5B83B] to-[#C89422] text-[#081021] font-bold shadow-[0_8px_22px_rgba(212,175,55,0.32)]";
 
   const radioStatusLabel =
     radio?.status === "connecting"
@@ -250,7 +270,11 @@ export const DesktopHome = () => {
   return (
     <div
       className={`${
-        isAdviento ? "lvj-adviento-page" : "bg-[#040B18] text-[#F8F5EA]"
+        isNavidad
+          ? "lvj-navidad-page"
+          : isAdviento
+            ? "lvj-adviento-page"
+            : "bg-[#040B18] text-[#F8F5EA]"
       } flex min-h-screen overflow-x-hidden`}
     >
       {/* Sidebar fijo para PC (lg/xl) y TV (2xl) */}
@@ -284,7 +308,7 @@ export const DesktopHome = () => {
         </svg>
         <div className="relative z-10">
           <Link to="/" className="flex flex-col items-center px-2 pb-5 pt-1 text-center">
-            {isAdviento && assets.logoImage ? (
+            {(isAdviento || isNavidad) && assets.logoImage ? (
               <img
                 src={assets.logoImage}
                 alt="La Voz de Jesús"
@@ -468,7 +492,7 @@ export const DesktopHome = () => {
                 <Menu className="h-5 w-5" />
               </button>
               <Link to="/" className="flex items-center gap-2.5">
-                {isAdviento && assets.logoImage ? (
+                {(isAdviento || isNavidad) && assets.logoImage ? (
                   <img
                     src={assets.logoImage}
                     alt="La Voz de Jesús"
@@ -567,24 +591,75 @@ export const DesktopHome = () => {
           {/* Hero principal (Tablet, PC y TV) */}
           <section
             className={`relative overflow-hidden rounded-2xl border ${
-              isAdviento ? "border-[#E2BB5E]/45" : "border-[#D4AF37]/25"
+              isNavidad
+                ? "border-[#E8BC55]/50"
+                : isAdviento
+                  ? "border-[#E2BB5E]/45"
+                  : "border-[#D4AF37]/25"
             } shadow-[0_20px_50px_rgba(2,6,18,0.65)]`}
           >
             <img
-              src={isAdviento ? assets.heroImage : monstranceHero}
-              alt={isAdviento ? "Corona de Adviento y Nacimiento de Jesús" : "Santísimo Sacramento"}
-              className="absolute inset-0 h-full w-full object-cover object-right"
+              src={
+                isNavidad
+                  ? navidadSlides[navidadSlide % navidadSlides.length] || assets.heroImage
+                  : isAdviento
+                    ? assets.heroImage
+                    : monstranceHero
+              }
+              alt={
+                isNavidad
+                  ? "Nacimiento de Jesús y Estrella de Belén"
+                  : isAdviento
+                    ? "Corona de Adviento y Nacimiento de Jesús"
+                    : "Santísimo Sacramento"
+              }
+              className={`absolute inset-0 h-full w-full object-cover ${
+                isNavidad ? "object-left" : "object-right"
+              }`}
             />
             <div
               className={`absolute inset-0 ${
-                isAdviento
-                  ? "bg-[linear-gradient(90deg,rgba(24,7,42,0.94)_0%,rgba(34,11,58,0.74)_44%,rgba(24,7,42,0.22)_100%)]"
-                  : "bg-[linear-gradient(90deg,rgba(4,10,24,0.96)_0%,rgba(7,18,40,0.74)_42%,rgba(4,10,24,0.12)_100%)]"
+                isNavidad
+                  ? "bg-[linear-gradient(270deg,rgba(6,21,44,0.82)_0%,rgba(9,38,74,0.46)_44%,rgba(6,21,44,0.12)_100%)]"
+                  : isAdviento
+                    ? "bg-[linear-gradient(90deg,rgba(24,7,42,0.94)_0%,rgba(34,11,58,0.74)_44%,rgba(24,7,42,0.22)_100%)]"
+                    : "bg-[linear-gradient(90deg,rgba(4,10,24,0.96)_0%,rgba(7,18,40,0.74)_42%,rgba(4,10,24,0.12)_100%)]"
               }`}
             />
 
-            <div className="relative z-10 flex min-h-[250px] items-center px-6 py-8 md:min-h-[270px] md:px-9 xl:min-h-[300px] 2xl:min-h-[330px]">
-              {isAdviento ? (
+            <div
+              className={`relative z-10 flex min-h-[250px] items-center px-6 py-8 md:min-h-[270px] md:px-9 xl:min-h-[300px] 2xl:min-h-[330px] ${
+                isNavidad ? "justify-end" : ""
+              }`}
+            >
+              {isNavidad ? (
+                <div className="max-w-[540px] text-right">
+                  <div className="relative inline-block">
+                    <AdvientoSparkle className="absolute -left-5 -top-1.5 h-4 w-4" />
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.28em] text-[#FFD978]">
+                      Solemnidad de la Natividad
+                    </span>
+                    <h1 className="lvj-navidad-script mt-1 text-5xl leading-[0.92] text-[#FFD978] xl:text-6xl">
+                      Navidad
+                    </h1>
+                  </div>
+                  <p className="mt-3 ml-auto max-w-md font-display text-base leading-relaxed text-[#D9E2F0] md:text-[17px]">
+                    &laquo;{bibleText || "El Verbo se hizo carne y habitó entre nosotros"}&raquo;{" "}
+                    <span className="font-semibold text-[#FFD978]">
+                      ({bibleReference || "Jn 1,14"})
+                    </span>
+                  </p>
+                  <Link
+                    to="/capilla"
+                    className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#FFD978] to-[#E8BC55] px-5 py-2.5 text-xs font-extrabold text-[#06152C] shadow-[0_10px_28px_rgba(232,188,85,0.35)] transition hover:scale-[1.02] md:text-sm"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#06152C] text-[#FFD978]">
+                      <Play className="ml-0.5 h-3 w-3 fill-current" />
+                    </span>
+                    Entrar a la Capilla Virtual
+                  </Link>
+                </div>
+              ) : isAdviento ? (
                 <div className="max-w-[520px]">
                   <div className="relative inline-block">
                     <AdvientoSparkle className="absolute -right-5 -top-1.5 h-4 w-4" />
@@ -637,11 +712,27 @@ export const DesktopHome = () => {
               )}
             </div>
 
-            <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
-              <span className="h-1.5 w-6 rounded-full bg-[#F0C955]" />
-              <span className="h-1.5 w-2.5 rounded-full bg-white/30" />
-              <span className="h-1.5 w-2.5 rounded-full bg-white/30" />
-            </div>
+            {isNavidad && navidadSlides.length > 1 ? (
+              <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
+                {navidadSlides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setNavidadSlide(idx)}
+                    aria-label={`Ver imagen ${idx + 1} de Navidad`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === navidadSlide ? "w-6 bg-[#FFD978]" : "w-2.5 bg-white/35"
+                    }`}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
+                <span className="h-1.5 w-6 rounded-full bg-[#F0C955]" />
+                <span className="h-1.5 w-2.5 rounded-full bg-white/30" />
+                <span className="h-1.5 w-2.5 rounded-full bg-white/30" />
+              </div>
+            )}
           </section>
 
           {/* Franja de accesos en Tablet (md - <lg) */}
@@ -826,9 +917,11 @@ export const DesktopHome = () => {
         {/* Barra inferior persistente del reproductor de radio */}
         <footer
           className={`sticky bottom-3 z-30 mx-4 mb-3 rounded-2xl border px-4 py-2.5 backdrop-blur-xl md:mx-6 lg:mx-7 ${
-            isAdviento
-              ? "border-[#E2BB5E]/35 bg-[#19072B]/95 shadow-[0_12px_32px_rgba(10,3,20,0.6)]"
-              : "border-[#D4AF37]/25 bg-[#050E1E]/95 shadow-[0_12px_32px_rgba(2,6,18,0.65)]"
+            isNavidad
+              ? "border-[#E8BC55]/40 bg-[#06152C]/95 shadow-[0_12px_32px_rgba(3,10,24,0.65)]"
+              : isAdviento
+                ? "border-[#E2BB5E]/35 bg-[#19072B]/95 shadow-[0_12px_32px_rgba(10,3,20,0.6)]"
+                : "border-[#D4AF37]/25 bg-[#050E1E]/95 shadow-[0_12px_32px_rgba(2,6,18,0.65)]"
           }`}
         >
           <div className="flex items-center justify-between gap-4">

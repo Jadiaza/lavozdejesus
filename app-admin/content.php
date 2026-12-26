@@ -539,12 +539,21 @@ function content_theme_skin_id(array $row): string
 {
   $skin = strtolower(trim((string) ($row['skin'] ?? '')));
   if ($skin !== '') {
-    return $skin === 'adviento' ? 'adviento' : 'default';
+    if ($skin === 'adviento') {
+      return 'adviento';
+    }
+    if ($skin === 'navidad') {
+      return 'navidad';
+    }
+    return 'default';
   }
 
   $name = strtolower(trim((string) ($row['nombre_tema'] ?? '')));
   if ($name !== '' && strpos($name, 'adviento') !== false) {
     return 'adviento';
+  }
+  if ($name !== '' && strpos($name, 'navidad') !== false) {
+    return 'navidad';
   }
 
   return 'default';
@@ -553,6 +562,11 @@ function content_theme_skin_id(array $row): string
 function content_is_adviento_theme(array $row): bool
 {
   return content_theme_skin_id($row) === 'adviento';
+}
+
+function content_is_navidad_theme(array $row): bool
+{
+  return content_theme_skin_id($row) === 'navidad';
 }
 
 function content_default_emitter_id(PDO $pdo): int
@@ -615,6 +629,53 @@ function content_adviento_theme_preset(): array
   ];
 }
 
+function content_navidad_theme_preset(): array
+{
+  return [
+    'nombre_tema' => 'Navidad',
+    'skin' => 'navidad',
+    'color_primario' => '#09264A',
+    'color_secundario' => '#09264A',
+    'color_acento' => '#E8BC55',
+    'color_texto' => '#FFFFFF',
+    'color_texto_secundario' => '#D9E2F0',
+    'color_fondo' => '#06152C',
+    'color_card' => '#102F55',
+    'color_surface' => '#09264A',
+    'color_borde' => '#E8BC55',
+    'color_icono' => '#E8BC55',
+    'color_icono_activo' => '#FFD978',
+    'color_icono_inactivo' => '#FFFFFF',
+    'color_card_texto' => '#FFFFFF',
+    'color_card_icono' => '#E8BC55',
+    'color_boton_primario_fondo' => '#E8BC55',
+    'color_boton_primario_texto' => '#06152C',
+    'color_boton_primario_borde' => '#FFD978',
+    'color_boton_secundario_fondo' => '#09264A',
+    'color_boton_secundario_texto' => '#FFFFFF',
+    'color_boton_secundario_borde' => '#E8BC55',
+    'color_nav_fondo' => '#06152C',
+    'color_nav_borde' => '#E8BC55',
+    'color_nav_icono_activo' => '#FFD978',
+    'color_nav_icono_inactivo' => '#FFFFFF',
+    'color_nav_texto_activo' => '#FFD978',
+    'color_nav_texto_inactivo' => '#D9E2F0',
+    'color_nav_indicador' => '#FFD978',
+    'color_overlay' => '#06152C',
+    'overlay_opacidad' => '0.34',
+    'color_input_fondo' => '#09264A',
+    'color_input_borde' => '#E8BC55',
+    'color_progress_fondo' => '#102F55',
+    'color_progress_relleno' => '#E8BC55',
+    'texto_biblico' => 'El Verbo se hizo carne y habitó entre nosotros',
+    'referencia_biblica' => 'Jn 1,14',
+    'activacion_automatica' => 0,
+    'tipografia_titulos' => 'serif',
+    'tipografia_texto' => 'sans-serif',
+    'modo' => 'oscuro',
+  ];
+}
+
 function content_form_sections(string $table): array
 {
   if ($table === 'lvj_cfg_apariencia') {
@@ -670,6 +731,7 @@ function content_field_section(string $table, string $field): string
     if (in_array($field, [
       'emisora_id', 'nombre_tema', 'skin', 'color_primario', 'color_secundario', 'color_acento',
       'color_texto', 'color_texto_secundario', 'color_fondo', 'color_borde', 'modo',
+      'activacion_automatica', 'fecha_inicio', 'fecha_fin',
     ], true)) return 'base';
 
     if (in_array($field, [
@@ -687,6 +749,7 @@ function content_field_section(string $table, string $field): string
       'color_card', 'color_card_texto', 'color_card_icono', 'color_surface',
       'color_overlay', 'overlay_opacidad', 'color_input_fondo', 'color_input_borde',
       'hero_imagen_url', 'corona_imagen_url', 'banner_imagen_url',
+      'hero_carrusel_urls', 'texto_biblico', 'referencia_biblica',
     ], true)) return 'superficies';
 
     if (in_array($field, [
@@ -1169,13 +1232,15 @@ function content_field_html(PDO $pdo, string $table, array $column, array $row =
   $fieldClass = content_field_class($field, $type);
 
   if ($table === 'lvj_cfg_apariencia' && $field === 'skin') {
-    $selectedSkin = trim((string) $value) !== ''
-      ? (strtolower(trim((string) $value)) === 'adviento' ? 'adviento' : 'default')
+    $rawSelected = strtolower(trim((string) $value));
+    $selectedSkin = $rawSelected !== ''
+      ? (in_array($rawSelected, ['adviento', 'navidad'], true) ? $rawSelected : 'default')
       : content_theme_skin_id($row);
 
     return content_select_html($field, $label, $selectedSkin, [
       ['value' => 'default', 'label' => 'Estándar · Apariencia habitual'],
       ['value' => 'adviento', 'label' => 'Adviento · Velas, corona y farol'],
+      ['value' => 'navidad', 'label' => 'Navidad · Nacimiento, estrella y azul noche'],
     ], false, 'content-field relation-field');
   }
 
@@ -2099,6 +2164,92 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (Throwable $advientoError) {
       $error = 'No se pudo crear el skin de Adviento: ' . $advientoError->getMessage();
     }
+  } elseif ($table === 'lvj_cfg_apariencia' && $action === 'create_navidad_theme') {
+    try {
+      $map = content_column_map($columns);
+      $requestedEmitterId = max(0, (int) ($_POST['emisora_id'] ?? $_GET['emisora_id'] ?? 0));
+      $emitterId = $requestedEmitterId > 0 ? $requestedEmitterId : content_default_emitter_id($pdo);
+
+      $existingSql = isset($map['skin'])
+        ? "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND (LOWER(TRIM(COALESCE(skin, ''))) = 'navidad' OR LOWER(TRIM(nombre_tema)) LIKE '%navidad%') LIMIT 1"
+        : "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND LOWER(TRIM(nombre_tema)) LIKE '%navidad%' LIMIT 1";
+      $existingStmt = $pdo->prepare($existingSql);
+      $existingStmt->execute(['emisora_id' => $emitterId]);
+      $existingId = (int) $existingStmt->fetchColumn();
+      if ($existingId > 0) {
+        header('Location: content.php?module=' . urlencode($moduleKey) . '&table=' . urlencode($table) . '&edit=' . $existingId);
+        exit;
+      }
+
+      $preset = content_navidad_theme_preset();
+      $data = [];
+      if (isset($map['emisora_id'])) {
+        $data['emisora_id'] = $emitterId;
+      }
+      foreach ($preset as $field => $val) {
+        if (isset($map[$field])) {
+          $data[$field] = $val;
+        }
+      }
+      if (isset($map['activo'])) {
+        $data['activo'] = 0;
+      }
+
+      $fields = array_keys($data);
+      $placeholders = array_map(static fn($field) => ':' . $field, $fields);
+      $stmt = $pdo->prepare('INSERT INTO lvj_cfg_apariencia (`' . implode('`,`', $fields) . '`) VALUES (' . implode(',', $placeholders) . ')');
+      $stmt->execute($data);
+      $newId = (int) $pdo->lastInsertId();
+      log_activity('create_navidad_theme', $table, $newId, 'Skin Navidad creado en lvj_cfg_apariencia para emisora #' . $emitterId);
+      header('Location: content.php?module=' . urlencode($moduleKey) . '&table=' . urlencode($table) . '&saved=navidad_created' . ($requestedEmitterId > 0 ? '&emisora_id=' . $requestedEmitterId : ''));
+      exit;
+    } catch (Throwable $navidadError) {
+      $error = 'No se pudo crear el skin de Navidad: ' . $navidadError->getMessage();
+    }
+  } elseif ($table === 'lvj_cfg_apariencia' && $action === 'deactivate_theme') {
+    $id = (int) ($_POST['id'] ?? 0);
+    if ($id <= 0) {
+      $error = 'Tema no válido.';
+    } else {
+      try {
+        $themeStmt = $pdo->prepare('SELECT * FROM lvj_cfg_apariencia WHERE id = :id LIMIT 1');
+        $themeStmt->execute(['id' => $id]);
+        $themeRow = $themeStmt->fetch();
+        if (!$themeRow) {
+          throw new RuntimeException('El tema seleccionado no existe.');
+        }
+        $emitterId = (int) ($themeRow['emisora_id'] ?? 0);
+        if ($emitterId <= 0) {
+          throw new RuntimeException('El tema no tiene una emisora asociada.');
+        }
+
+        $pdo->beginTransaction();
+        $off = $pdo->prepare('UPDATE lvj_cfg_apariencia SET activo = 0' . content_update_timestamp_clause($columns) . ' WHERE emisora_id = :emisora_id');
+        $off->execute(['emisora_id' => $emitterId]);
+
+        $fallbackSql = content_has_column($columns, 'skin')
+          ? "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND id <> :id AND LOWER(TRIM(COALESCE(skin, 'default'))) = 'default' ORDER BY id ASC LIMIT 1"
+          : "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND id <> :id AND LOWER(TRIM(nombre_tema)) NOT LIKE '%adviento%' AND LOWER(TRIM(nombre_tema)) NOT LIKE '%navidad%' ORDER BY id ASC LIMIT 1";
+        $fallbackStmt = $pdo->prepare($fallbackSql);
+        $fallbackStmt->execute(['emisora_id' => $emitterId, 'id' => $id]);
+        $fallbackId = (int) $fallbackStmt->fetchColumn();
+        if ($fallbackId > 0) {
+          $on = $pdo->prepare('UPDATE lvj_cfg_apariencia SET activo = 1' . content_update_timestamp_clause($columns) . ' WHERE id = :id AND emisora_id = :emisora_id LIMIT 1');
+          $on->execute(['id' => $fallbackId, 'emisora_id' => $emitterId]);
+        }
+        $pdo->commit();
+
+        log_activity('deactivate_theme', $table, $id, 'Skin desactivado para emisora #' . $emitterId);
+        $redirectEmitter = max(0, (int) ($_POST['filter_emisora_id'] ?? $_GET['emisora_id'] ?? 0));
+        header('Location: content.php?module=' . urlencode($moduleKey) . '&table=' . urlencode($table) . '&saved=theme_deactivated' . ($redirectEmitter > 0 ? '&emisora_id=' . $redirectEmitter : ''));
+        exit;
+      } catch (Throwable $deactivateError) {
+        if ($pdo->inTransaction()) {
+          $pdo->rollBack();
+        }
+        $error = 'No se pudo desactivar el skin: ' . $deactivateError->getMessage();
+      }
+    }
   } elseif ($table === 'lvj_cfg_apariencia' && in_array($action, ['activate_theme', 'duplicate_theme'], true)) {
     $id = (int) ($_POST['id'] ?? 0);
     if ($id <= 0) {
@@ -2224,7 +2375,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if (content_has_column($columns, 'skin')) {
         $rawSkin = strtolower(trim((string) ($data['skin'] ?? '')));
         if ($rawSkin !== '') {
-          $data['skin'] = $rawSkin === 'adviento' ? 'adviento' : 'default';
+          $data['skin'] = in_array($rawSkin, ['adviento', 'navidad'], true) ? $rawSkin : 'default';
         } else {
           $data['skin'] = content_theme_skin_id($data);
         }
@@ -2342,15 +2493,16 @@ if (isset($_GET['deleted'])) {
   $message = 'Registro eliminado o desactivado.';
 }
 if (isset($_GET['saved'])) {
-  $message = $_GET['saved'] === 'activated'
-    ? 'La capilla y su stream principal están activos en la aplicación.'
-    : ($_GET['saved'] === 'theme_activated'
-      ? 'Tema general activado. LVJPRAYER lo recibirá desde la configuración oficial.'
-      : ($_GET['saved'] === 'theme_duplicated'
-        ? 'Tema duplicado. Puedes editarlo antes de activarlo.'
-        : ($_GET['saved'] === 'adviento_created'
-          ? 'Skin de Adviento creado en Apariencia. Pulsa Activar para aplicarlo en LVJPRAYER.'
-          : ($_GET['saved'] === 'updated' ? 'Registro actualizado.' : 'Registro creado.'))));
+  $savedMessages = [
+    'activated' => 'La capilla y su stream principal están activos en la aplicación.',
+    'theme_activated' => 'Tema general activado. LVJPRAYER lo recibirá desde la configuración oficial.',
+    'theme_duplicated' => 'Tema duplicado. Puedes editarlo antes de activarlo.',
+    'adviento_created' => 'Skin de Adviento creado en Apariencia. Pulsa Activar para aplicarlo en LVJPRAYER.',
+    'navidad_created' => 'Skin de Navidad creado en Apariencia. Pulsa Activar para aplicarlo en LVJPRAYER.',
+    'theme_deactivated' => 'Skin litúrgico desactivado. Se restauró el tema predeterminado.',
+    'updated' => 'Registro actualizado.',
+  ];
+  $message = $savedMessages[(string) $_GET['saved']] ?? 'Registro creado.';
 }
 if (isset($_GET['synced'])) {
   $message = 'Sincronizacion completada: ' . max(0, (int) $_GET['synced']) . ' cuentas revisadas.';
@@ -2530,6 +2682,7 @@ require __DIR__ . '/includes/header.php';
         <?php if ($table === 'lvj_cfg_apariencia' && $isTechnicalAdmin): ?>
           <?php
             $hasAdvientoTheme = false;
+            $hasNavidadTheme = false;
             try {
               $advientoCheckSql = content_has_column($columns, 'skin')
                 ? "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND (LOWER(TRIM(COALESCE(skin, ''))) = 'adviento' OR LOWER(TRIM(nombre_tema)) LIKE '%adviento%') LIMIT 1"
@@ -2537,8 +2690,16 @@ require __DIR__ . '/includes/header.php';
               $advientoCheckStmt = $pdo->prepare($advientoCheckSql);
               $advientoCheckStmt->execute(['emisora_id' => $themeTargetEmitterId]);
               $hasAdvientoTheme = (bool) $advientoCheckStmt->fetchColumn();
+
+              $navidadCheckSql = content_has_column($columns, 'skin')
+                ? "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND (LOWER(TRIM(COALESCE(skin, ''))) = 'navidad' OR LOWER(TRIM(nombre_tema)) LIKE '%navidad%') LIMIT 1"
+                : "SELECT id FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND LOWER(TRIM(nombre_tema)) LIKE '%navidad%' LIMIT 1";
+              $navidadCheckStmt = $pdo->prepare($navidadCheckSql);
+              $navidadCheckStmt->execute(['emisora_id' => $themeTargetEmitterId]);
+              $hasNavidadTheme = (bool) $navidadCheckStmt->fetchColumn();
             } catch (Throwable $advientoCheckError) {
               $hasAdvientoTheme = false;
+              $hasNavidadTheme = false;
             }
           ?>
           <?php if (count($themeEmitters) > 1): ?>
@@ -2563,6 +2724,15 @@ require __DIR__ . '/includes/header.php';
               <input type="hidden" name="table" value="lvj_cfg_apariencia">
               <input type="hidden" name="emisora_id" value="<?php echo (int) $themeTargetEmitterId; ?>">
               <button class="btn btn-soft" type="submit">+ Skin Adviento</button>
+            </form>
+          <?php endif; ?>
+          <?php if (!$hasNavidadTheme): ?>
+            <form method="post">
+              <?php echo csrf_field(); ?>
+              <input type="hidden" name="action" value="create_navidad_theme">
+              <input type="hidden" name="table" value="lvj_cfg_apariencia">
+              <input type="hidden" name="emisora_id" value="<?php echo (int) $themeTargetEmitterId; ?>">
+              <button class="btn btn-soft" type="submit">+ Skin Navidad</button>
             </form>
           <?php endif; ?>
           <a class="btn btn-soft" href="files.php">Imágenes</a>
@@ -2605,31 +2775,34 @@ require __DIR__ . '/includes/header.php';
 
     <?php if ($table === 'lvj_cfg_apariencia'): ?>
       <?php
-        $editIsAdviento = content_is_adviento_theme($editRow);
-        $previewPrimary = (string) ($editRow['color_primario'] ?? ($editIsAdviento ? '#5E2391' : '#D4AF37'));
-        $previewSecondary = (string) ($editRow['color_secundario'] ?? ($editIsAdviento ? '#2B1047' : '#0B1F33'));
-        $previewAccent = (string) ($editRow['color_acento'] ?? ($editIsAdviento ? '#E6C260' : '#D4AF37'));
-        $previewText = (string) ($editRow['color_texto'] ?? '#F8F5EA');
-        $previewBg = (string) ($editRow['color_fondo'] ?? ($editIsAdviento ? '#1B092E' : '#03070F'));
-        $previewCard = (string) ($editRow['color_card'] ?? ($editIsAdviento ? '#361459' : '#111722'));
-        $previewBorder = (string) ($editRow['color_borde'] ?? ($editIsAdviento ? '#C9A449' : '#3D3422'));
+        $editIsAdviento = content_is_adviento_theme($editRow ?: []);
+        $editIsNavidad = content_is_navidad_theme($editRow ?: []);
+        $previewPrimary = (string) ($editRow['color_primario'] ?? ($editIsNavidad ? '#09264A' : ($editIsAdviento ? '#5E2391' : '#D4AF37')));
+        $previewSecondary = (string) ($editRow['color_secundario'] ?? ($editIsNavidad ? '#09264A' : ($editIsAdviento ? '#2B1047' : '#0B1F33')));
+        $previewAccent = (string) ($editRow['color_acento'] ?? ($editIsNavidad ? '#E8BC55' : ($editIsAdviento ? '#E6C260' : '#D4AF37')));
+        $previewText = (string) ($editRow['color_texto'] ?? '#FFFFFF');
+        $previewBg = (string) ($editRow['color_fondo'] ?? ($editIsNavidad ? '#06152C' : ($editIsAdviento ? '#1B092E' : '#03070F')));
+        $previewCard = (string) ($editRow['color_card'] ?? ($editIsNavidad ? '#102F55' : ($editIsAdviento ? '#361459' : '#111722')));
+        $previewBorder = (string) ($editRow['color_borde'] ?? ($editIsNavidad ? '#E8BC55' : ($editIsAdviento ? '#C9A449' : '#3D3422')));
       ?>
       <div class="theme-editor-layout">
         <div class="theme-editor-note">
-          <strong><?php echo $editIsAdviento ? 'Skin de temporada: Adviento' : 'Apariencia general de la app'; ?></strong>
-          <span><?php echo $editIsAdviento
-            ? 'Al activar Adviento, LVJPRAYER muestra el encabezado con corona de cuatro velas, tarjeta de Capilla lavanda, accesos rápidos violeta/dorado y el farol de Adviento. Las imágenes pueden administrarse en Biblioteca / Archivos.'
-            : 'Este tema controla la máscara institucional de LVJPRAYER. No modifica Oscuro, Claro o Tinta de las pantallas de lectura ni elimina los botones Aa existentes.'; ?></span>
+          <strong><?php echo $editIsNavidad ? 'Skin de temporada: Navidad' : ($editIsAdviento ? 'Skin de temporada: Adviento' : 'Apariencia general de la app'); ?></strong>
+          <span><?php echo $editIsNavidad
+            ? 'Al activar Navidad (manualmente o por fechas programadas), LVJPRAYER muestra el encabezado navideño azul noche y dorado con el nacimiento, Estrella de Belén, tarjeta de Capilla champaña y accesos rápidos azul profundo.'
+            : ($editIsAdviento
+              ? 'Al activar Adviento, LVJPRAYER muestra el encabezado con corona de cuatro velas, tarjeta de Capilla lavanda, accesos rápidos violeta/dorado y el farol de Adviento. Las imágenes pueden administrarse en Biblioteca / Archivos.'
+              : 'Este tema controla la máscara institucional de LVJPRAYER. No modifica Oscuro, Claro o Tinta de las pantallas de lectura ni elimina los botones Aa existentes.'); ?></span>
         </div>
-        <div class="theme-phone-preview<?php echo $editIsAdviento ? ' is-skin-adviento' : ''; ?>" data-theme-preview style="--preview-primary:<?php echo e($previewPrimary); ?>;--preview-secondary:<?php echo e($previewSecondary); ?>;--preview-accent:<?php echo e($previewAccent); ?>;--preview-text:<?php echo e($previewText); ?>;--preview-bg:<?php echo e($previewBg); ?>;--preview-card:<?php echo e($previewCard); ?>;--preview-border:<?php echo e($previewBorder); ?>">
-          <div class="theme-phone-top"><span>La Voz de Jesús</span><b><?php echo $editIsAdviento ? 'Adviento · Velas' : 'LVJPRAYER'; ?></b></div>
+        <div class="theme-phone-preview<?php echo $editIsNavidad ? ' is-skin-navidad' : ($editIsAdviento ? ' is-skin-adviento' : ''); ?>" data-theme-preview style="--preview-primary:<?php echo e($previewPrimary); ?>;--preview-secondary:<?php echo e($previewSecondary); ?>;--preview-accent:<?php echo e($previewAccent); ?>;--preview-text:<?php echo e($previewText); ?>;--preview-bg:<?php echo e($previewBg); ?>;--preview-card:<?php echo e($previewCard); ?>;--preview-border:<?php echo e($previewBorder); ?>">
+          <div class="theme-phone-top"><span>La Voz de Jesús</span><b><?php echo $editIsNavidad ? 'Navidad · Pesebre' : ($editIsAdviento ? 'Adviento · Velas' : 'LVJPRAYER'); ?></b></div>
           <div class="theme-phone-hero">
-            <span><?php echo $editIsAdviento ? 'ADVIENTO' : 'EN VIVO'; ?></span>
-            <strong><?php echo $editIsAdviento ? 'Corona y 4 Velas' : 'Radio Católica'; ?></strong>
-            <small><?php echo $editIsAdviento ? 'Tiempo de esperanza y preparación' : 'Alabando y anunciando al Señor'; ?></small>
+            <span><?php echo $editIsNavidad ? 'NAVIDAD' : ($editIsAdviento ? 'ADVIENTO' : 'EN VIVO'); ?></span>
+            <strong><?php echo $editIsNavidad ? 'El Verbo se hizo carne' : ($editIsAdviento ? 'Corona y 4 Velas' : 'Radio Católica'); ?></strong>
+            <small><?php echo $editIsNavidad ? 'Jn 1,14 · Nacimiento y Estrella' : ($editIsAdviento ? 'Tiempo de esperanza y preparación' : 'Alabando y anunciando al Señor'); ?></small>
           </div>
-          <div class="theme-phone-card<?php echo $editIsAdviento ? ' is-adviento-capilla' : ''; ?>"><i></i><div><strong><?php echo $editIsAdviento ? 'Capilla' : 'Capilla Virtual'; ?></strong><small><?php echo $editIsAdviento ? 'Adoración 24/7' : 'Adoración Eucarística'; ?></small></div></div>
-          <div class="theme-phone-card"><i></i><div><strong><?php echo $editIsAdviento ? 'Accesos Rápidos' : 'Palabra de Dios'; ?></strong><small><?php echo $editIsAdviento ? 'Liturgia · Rosario · Biblia' : 'Lecturas y formación'; ?></small></div></div>
+          <div class="theme-phone-card<?php echo $editIsNavidad ? ' is-navidad-capilla' : ($editIsAdviento ? ' is-adviento-capilla' : ''); ?>"><i></i><div><strong><?php echo ($editIsNavidad || $editIsAdviento) ? 'Capilla' : 'Capilla Virtual'; ?></strong><small><?php echo ($editIsNavidad || $editIsAdviento) ? 'Adoración 24/7' : 'Adoración Eucarística'; ?></small></div></div>
+          <div class="theme-phone-card"><i></i><div><strong><?php echo ($editIsNavidad || $editIsAdviento) ? 'Accesos Rápidos' : 'Palabra de Dios'; ?></strong><small><?php echo ($editIsNavidad || $editIsAdviento) ? 'Liturgia · Rosario · Biblia' : 'Lecturas y formación'; ?></small></div></div>
           <div class="theme-phone-nav"><span>Inicio</span><span>Radio</span><span>Oración</span><span>Más</span></div>
         </div>
       </div>
@@ -2722,8 +2895,8 @@ require __DIR__ . '/includes/header.php';
 <section class="panel content-records-panel content-grid-card theme-library">
   <div class="panel-header content-list-header">
     <div>
-      <h2>Temas de la aplicación</h2>
-      <p class="muted">Selecciona visualmente la máscara general. Guardar o duplicar no cambia la app hasta pulsar Activar.</p>
+      <h2>SKINS LITÚRGICOS y Temas de la aplicación</h2>
+      <p class="muted">Administra Skin Adviento, Skin Navidad y los temas generales. La activación manual tiene prioridad; si activas programación automática por fechas, se aplicará cuando el tema activo sea el predeterminado.</p>
     </div>
     <span class="badge records-badge"><?php echo (int) $totalRows; ?> temas</span>
   </div>
@@ -2733,18 +2906,30 @@ require __DIR__ . '/includes/header.php';
       <?php
         $themeActive = (int) ($row['activo'] ?? 0) === 1;
         $isAdvientoTheme = content_is_adviento_theme($row);
-        $themePrimary = (string) ($row['color_primario'] ?? ($isAdvientoTheme ? '#5E2391' : '#D4AF37'));
-        $themeSecondary = (string) ($row['color_secundario'] ?? ($isAdvientoTheme ? '#2B1047' : '#0B1F33'));
-        $themeAccent = (string) ($row['color_acento'] ?? ($isAdvientoTheme ? '#E6C260' : '#D4AF37'));
-        $themeText = (string) ($row['color_texto'] ?? '#F8F5EA');
-        $themeBg = (string) ($row['color_fondo'] ?? ($isAdvientoTheme ? '#1B092E' : '#03070F'));
-        $themeCard = (string) ($row['color_card'] ?? ($isAdvientoTheme ? '#361459' : '#111722'));
-        $themeBorder = (string) ($row['color_borde'] ?? ($isAdvientoTheme ? '#C9A449' : '#3D3422'));
+        $isNavidadTheme = content_is_navidad_theme($row);
+        $isLiturgicalSkin = $isAdvientoTheme || $isNavidadTheme;
+        $autoEnabled = (int) ($row['activacion_automatica'] ?? 0) === 1;
+        $dateStart = trim((string) ($row['fecha_inicio'] ?? ''));
+        $dateEnd = trim((string) ($row['fecha_fin'] ?? ''));
+        $themePrimary = (string) ($row['color_primario'] ?? ($isNavidadTheme ? '#09264A' : ($isAdvientoTheme ? '#5E2391' : '#D4AF37')));
+        $themeSecondary = (string) ($row['color_secundario'] ?? ($isNavidadTheme ? '#09264A' : ($isAdvientoTheme ? '#2B1047' : '#0B1F33')));
+        $themeAccent = (string) ($row['color_acento'] ?? ($isNavidadTheme ? '#E8BC55' : ($isAdvientoTheme ? '#E6C260' : '#D4AF37')));
+        $themeText = (string) ($row['color_texto'] ?? '#FFFFFF');
+        $themeBg = (string) ($row['color_fondo'] ?? ($isNavidadTheme ? '#06152C' : ($isAdvientoTheme ? '#1B092E' : '#03070F')));
+        $themeCard = (string) ($row['color_card'] ?? ($isNavidadTheme ? '#102F55' : ($isAdvientoTheme ? '#361459' : '#111722')));
+        $themeBorder = (string) ($row['color_borde'] ?? ($isNavidadTheme ? '#E8BC55' : ($isAdvientoTheme ? '#C9A449' : '#3D3422')));
       ?>
-      <article class="theme-admin-card<?php echo $themeActive ? ' is-active' : ''; ?><?php echo $isAdvientoTheme ? ' is-adviento-theme' : ''; ?>">
-        <div class="theme-card-preview<?php echo $isAdvientoTheme ? ' is-skin-adviento' : ''; ?>" style="--preview-primary:<?php echo e($themePrimary); ?>;--preview-secondary:<?php echo e($themeSecondary); ?>;--preview-accent:<?php echo e($themeAccent); ?>;--preview-text:<?php echo e($themeText); ?>;--preview-bg:<?php echo e($themeBg); ?>;--preview-card:<?php echo e($themeCard); ?>;--preview-border:<?php echo e($themeBorder); ?>">
-          <div class="theme-card-header"><i></i><span><?php echo $isAdvientoTheme ? 'ADVIENTO' : 'LVJPRAYER'; ?></span></div>
-          <?php if ($isAdvientoTheme): ?>
+      <article class="theme-admin-card<?php echo $themeActive ? ' is-active' : ''; ?><?php echo $isAdvientoTheme ? ' is-adviento-theme' : ''; ?><?php echo $isNavidadTheme ? ' is-navidad-theme' : ''; ?>">
+        <div class="theme-card-preview<?php echo $isNavidadTheme ? ' is-skin-navidad' : ($isAdvientoTheme ? ' is-skin-adviento' : ''); ?>" style="--preview-primary:<?php echo e($themePrimary); ?>;--preview-secondary:<?php echo e($themeSecondary); ?>;--preview-accent:<?php echo e($themeAccent); ?>;--preview-text:<?php echo e($themeText); ?>;--preview-bg:<?php echo e($themeBg); ?>;--preview-card:<?php echo e($themeCard); ?>;--preview-border:<?php echo e($themeBorder); ?>">
+          <div class="theme-card-header"><i></i><span><?php echo $isNavidadTheme ? 'NAVIDAD' : ($isAdvientoTheme ? 'ADVIENTO' : 'LVJPRAYER'); ?></span></div>
+          <?php if ($isNavidadTheme): ?>
+            <div class="theme-card-hero">
+              <strong>Navidad</strong>
+              <small><?php echo e((string) ($row['referencia_biblica'] ?? 'Jn 1,14')); ?> · Nacimiento y Estrella</small>
+            </div>
+            <div class="theme-card-row is-navidad-capilla"><i></i><span></span></div>
+            <div class="theme-card-row"><i></i><span></span></div>
+          <?php elseif ($isAdvientoTheme): ?>
             <div class="theme-card-hero is-adviento-candles">
               <div class="theme-adviento-candles" aria-hidden="true">
                 <span class="candle purple"><em></em></span>
@@ -2771,9 +2956,12 @@ require __DIR__ . '/includes/header.php';
           <div class="theme-card-title">
             <div>
               <strong><?php echo e((string) ($row['nombre_tema'] ?? ('Tema #' . $row['id']))); ?></strong>
-              <small><?php echo e((string) ($row['modo'] ?? 'Tema general')); ?><?php echo $isAdvientoTheme ? ' · Skin velas y corona' : ''; ?></small>
+              <small><?php echo e((string) ($row['modo'] ?? 'Tema general')); ?><?php echo $isNavidadTheme ? ' · Skin litúrgico Navidad' : ($isAdvientoTheme ? ' · Skin velas y corona' : ''); ?></small>
+              <?php if ($autoEnabled && ($dateStart !== '' || $dateEnd !== '')): ?>
+                <small style="display:block;color:#E8BC55;">Auto: <?php echo e($dateStart ?: '…'); ?> → <?php echo e($dateEnd ?: '…'); ?></small>
+              <?php endif; ?>
             </div>
-            <?php if ($themeActive): ?><span class="status-pill status-active">Activo</span><?php endif; ?>
+            <?php if ($themeActive): ?><span class="status-pill status-active">Activado</span><?php else: ?><span class="status-pill">Desactivado</span><?php endif; ?>
           </div>
 
           <div class="theme-swatches" aria-label="Paleta del tema">
@@ -2795,6 +2983,17 @@ require __DIR__ . '/includes/header.php';
                   <input type="hidden" name="filter_emisora_id" value="<?php echo (int) $themeEmitterFilter; ?>">
                 <?php endif; ?>
                 <button class="action-button theme-activate-button" type="submit">Activar</button>
+              </form>
+            <?php elseif ($isLiturgicalSkin): ?>
+              <form method="post" onsubmit="return confirm('¿Desactivar este skin litúrgico y regresar al tema predeterminado?');">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="deactivate_theme">
+                <input type="hidden" name="table" value="lvj_cfg_apariencia">
+                <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
+                <?php if ($themeEmitterFilter > 0): ?>
+                  <input type="hidden" name="filter_emisora_id" value="<?php echo (int) $themeEmitterFilter; ?>">
+                <?php endif; ?>
+                <button class="action-button" type="submit">Desactivar</button>
               </form>
             <?php endif; ?>
             <form method="post">

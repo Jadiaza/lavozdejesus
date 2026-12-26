@@ -4,23 +4,29 @@ import advientoHero from "@/assets/adviento/adviento-hero.webp";
 import advientoLogo from "@/assets/adviento/adviento-logo.webp";
 import advientoCorona from "@/assets/adviento/adviento-corona.webp";
 import advientoFarol from "@/assets/adviento/adviento-farol.webp";
+import navidadHero from "@/assets/navidad/navidad-hero.webp";
+import navidadLogo from "@/assets/navidad/navidad-logo.webp";
 
 export type ThemeConfig = Record<string, string>;
-export type AppSkinId = "default" | "adviento";
+export type AppSkinId = "default" | "adviento" | "navidad";
 
 export interface AppThemeAssets {
   heroImage: string;
+  carouselImages: string[];
   coronaImage: string;
   bannerImage: string;
-  /** Logotipo estacional de Adviento (variante; no sustituye al institucional). */
+  /** Logotipo estacional (Adviento o Navidad; no sustituye al institucional). */
   logoImage: string;
 }
 
 export interface AppThemeState {
   skin: AppSkinId;
   isAdviento: boolean;
+  isNavidad: boolean;
   themeName: string;
   mode: string;
+  bibleText: string;
+  bibleReference: string;
   config: ThemeConfig;
   assets: AppThemeAssets;
 }
@@ -46,6 +52,13 @@ const THEME_PAYLOAD_KEYS = [
   "hero_imagen_url",
   "corona_imagen_url",
   "banner_imagen_url",
+  "hero_carrusel_urls",
+  "texto_biblico",
+  "referencia_biblica",
+  "activacion_automatica",
+  "fecha_inicio",
+  "fecha_fin",
+  "skin_activacion_modo",
 ] as const;
 
 /**
@@ -96,6 +109,49 @@ export const ADVIENTO_THEME_DEFAULTS: ThemeConfig = {
   tipografia_texto: "sans-serif",
 };
 
+export const NAVIDAD_THEME_DEFAULTS: ThemeConfig = {
+  nombre_tema: "Navidad",
+  skin: "navidad",
+  modo: "oscuro",
+  color_primario: "#09264A",
+  color_secundario: "#09264A",
+  color_acento: "#E8BC55",
+  color_texto: "#FFFFFF",
+  color_texto_secundario: "#D9E2F0",
+  color_fondo: "#06152C",
+  color_card: "#102F55",
+  color_surface: "#09264A",
+  color_borde: "#E8BC55",
+  color_icono: "#E8BC55",
+  color_icono_activo: "#FFD978",
+  color_icono_inactivo: "#FFFFFF",
+  color_card_texto: "#FFFFFF",
+  color_card_icono: "#E8BC55",
+  color_boton_primario_fondo: "#E8BC55",
+  color_boton_primario_texto: "#06152C",
+  color_boton_primario_borde: "#FFD978",
+  color_boton_secundario_fondo: "#09264A",
+  color_boton_secundario_texto: "#FFFFFF",
+  color_boton_secundario_borde: "#E8BC55",
+  color_nav_fondo: "#06152C",
+  color_nav_borde: "#E8BC55",
+  color_nav_icono_activo: "#FFD978",
+  color_nav_icono_inactivo: "#FFFFFF",
+  color_nav_texto_activo: "#FFD978",
+  color_nav_texto_inactivo: "#D9E2F0",
+  color_nav_indicador: "#FFD978",
+  color_overlay: "#06152C",
+  overlay_opacidad: "0.34",
+  color_input_fondo: "#09264A",
+  color_input_borde: "#E8BC55",
+  color_progress_fondo: "#102F55",
+  color_progress_relleno: "#E8BC55",
+  texto_biblico: "El Verbo se hizo carne y habitó entre nosotros",
+  referencia_biblica: "Jn 1,14",
+  tipografia_titulos: "serif",
+  tipografia_texto: "sans-serif",
+};
+
 function normalizeThemeText(value: string | undefined): string {
   return (value ?? "")
     .trim()
@@ -112,11 +168,14 @@ function normalizeThemeText(value: string | undefined): string {
 export function resolveAppSkin(config: ThemeConfig): AppSkinId {
   const explicitSkin = normalizeThemeText(config.skin);
   if (explicitSkin !== "") {
-    return explicitSkin === "adviento" ? "adviento" : "default";
+    if (explicitSkin === "adviento") return "adviento";
+    if (explicitSkin === "navidad") return "navidad";
+    return "default";
   }
 
   const themeName = normalizeThemeText(config.nombre_tema);
   if (themeName.includes("adviento")) return "adviento";
+  if (themeName.includes("navidad")) return "navidad";
 
   return "default";
 }
@@ -130,7 +189,8 @@ export function resolveAppSkin(config: ThemeConfig): AppSkinId {
  * conservar la paleta habitual de `index.css`.
  */
 export function hasUsableTheme(config: ThemeConfig): boolean {
-  if (resolveAppSkin(config) === "adviento") return true;
+  const skin = resolveAppSkin(config);
+  if (skin === "adviento" || skin === "navidad") return true;
 
   return CORE_THEME_COLOR_KEYS.some((key) => HEX.test((config[key] ?? "").trim()));
 }
@@ -190,9 +250,10 @@ function fontFamily(value: string | undefined, kind: "title" | "text") {
 }
 
 function mergeSkinConfig(config: ThemeConfig, skin: AppSkinId): ThemeConfig {
-  if (skin !== "adviento") return config;
+  if (skin !== "adviento" && skin !== "navidad") return config;
 
-  const merged: ThemeConfig = { ...ADVIENTO_THEME_DEFAULTS };
+  const baseDefaults = skin === "navidad" ? NAVIDAD_THEME_DEFAULTS : ADVIENTO_THEME_DEFAULTS;
+  const merged: ThemeConfig = { ...baseDefaults };
   Object.entries(config).forEach(([key, value]) => {
     if (typeof value === "string" && value.trim() !== "") {
       merged[key] = value.trim();
@@ -201,29 +262,75 @@ function mergeSkinConfig(config: ThemeConfig, skin: AppSkinId): ThemeConfig {
   return merged;
 }
 
+function parseCarouselImages(primaryHero: string, rawCarousel: string | undefined): string[] {
+  const list: string[] = primaryHero ? [primaryHero] : [];
+  const raw = (rawCarousel ?? "").trim();
+  if (!raw) return list;
+
+  let extras: string[] = [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        extras = parsed.map((item) => String(item ?? "").trim());
+      }
+    } catch {
+      extras = [];
+    }
+  } else {
+    extras = raw.split(/[\r\n,]+/).map((item) => item.trim());
+  }
+
+  extras.forEach((url) => {
+    if (url && !list.includes(url)) {
+      list.push(url);
+    }
+  });
+
+  return list;
+}
+
 function resolveSkinAssets(config: ThemeConfig, skin: AppSkinId): AppThemeAssets {
-  if (skin !== "adviento") {
+  if (skin === "adviento") {
+    const hero = config.hero_imagen_url?.trim() || advientoHero;
     return {
-      heroImage: config.hero_imagen_url?.trim() || "/mobile-monstrance.png",
-      coronaImage: config.corona_imagen_url?.trim() || "",
-      bannerImage: config.banner_imagen_url?.trim() || "",
-      logoImage: "",
+      heroImage: hero,
+      carouselImages: parseCarouselImages(hero, config.hero_carrusel_urls),
+      coronaImage: config.corona_imagen_url?.trim() || advientoCorona,
+      bannerImage: config.banner_imagen_url?.trim() || advientoFarol,
+      logoImage: advientoLogo,
     };
   }
 
+  if (skin === "navidad") {
+    const hero = config.hero_imagen_url?.trim() || navidadHero;
+    return {
+      heroImage: hero,
+      carouselImages: parseCarouselImages(hero, config.hero_carrusel_urls),
+      coronaImage: "",
+      bannerImage: config.banner_imagen_url?.trim() || "",
+      logoImage: navidadLogo,
+    };
+  }
+
+  const defaultHero = config.hero_imagen_url?.trim() || "/mobile-monstrance.png";
   return {
-    heroImage: config.hero_imagen_url?.trim() || advientoHero,
-    coronaImage: config.corona_imagen_url?.trim() || advientoCorona,
-    bannerImage: config.banner_imagen_url?.trim() || advientoFarol,
-    logoImage: advientoLogo,
+    heroImage: defaultHero,
+    carouselImages: parseCarouselImages(defaultHero, config.hero_carrusel_urls),
+    coronaImage: config.corona_imagen_url?.trim() || "",
+    bannerImage: config.banner_imagen_url?.trim() || "",
+    logoImage: "",
   };
 }
 
 let currentThemeState: AppThemeState = {
   skin: "default",
   isAdviento: false,
+  isNavidad: false,
   themeName: "Tema LVJ",
   mode: "oscuro",
+  bibleText: "",
+  bibleReference: "",
   config: {},
   assets: resolveSkinAssets({}, "default"),
 };
@@ -442,8 +549,11 @@ export function applyAppTheme(rawConfig: ThemeConfig) {
   currentThemeState = {
     skin,
     isAdviento: skin === "adviento",
+    isNavidad: skin === "navidad",
     themeName,
     mode,
+    bibleText: config.texto_biblico?.trim() || (skin === "navidad" ? NAVIDAD_THEME_DEFAULTS.texto_biblico : ""),
+    bibleReference: config.referencia_biblica?.trim() || (skin === "navidad" ? NAVIDAD_THEME_DEFAULTS.referencia_biblica : ""),
     config,
     assets: resolveSkinAssets(config, skin),
   };
@@ -471,8 +581,11 @@ export function resetAppTheme() {
   currentThemeState = {
     skin: "default",
     isAdviento: false,
+    isNavidad: false,
     themeName: "Tema LVJ",
     mode: "oscuro",
+    bibleText: "",
+    bibleReference: "",
     config: {},
     assets: resolveSkinAssets({}, "default"),
   };

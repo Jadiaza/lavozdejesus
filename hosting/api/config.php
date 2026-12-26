@@ -9,15 +9,77 @@ function lvj_resolve_skin(?array $appearance): string
 {
   $explicitSkin = strtolower(lvj_text($appearance, 'skin'));
   if ($explicitSkin !== '') {
-    return $explicitSkin === 'adviento' ? 'adviento' : 'default';
+    if ($explicitSkin === 'adviento') {
+      return 'adviento';
+    }
+    if ($explicitSkin === 'navidad') {
+      return 'navidad';
+    }
+    return 'default';
   }
 
   $themeName = strtolower(lvj_text($appearance, 'nombre_tema'));
   if ($themeName !== '' && strpos($themeName, 'adviento') !== false) {
     return 'adviento';
   }
+  if ($themeName !== '' && strpos($themeName, 'navidad') !== false) {
+    return 'navidad';
+  }
 
   return 'default';
+}
+
+function lvj_is_theme_in_schedule(?array $appearance, string $todayYmd): bool
+{
+  if (!$appearance || !lvj_bool($appearance['activacion_automatica'] ?? null, false)) {
+    return false;
+  }
+
+  $start = trim((string) ($appearance['fecha_inicio'] ?? ''));
+  $end = trim((string) ($appearance['fecha_fin'] ?? ''));
+  if ($start === '' && $end === '') {
+    return false;
+  }
+  if ($start !== '' && $todayYmd < $start) {
+    return false;
+  }
+  if ($end !== '' && $todayYmd > $end) {
+    return false;
+  }
+
+  return true;
+}
+
+function lvj_resolve_active_appearance(PDO $pdo, int $emisoraId): array
+{
+  $manual = lvj_optional_first(
+    $pdo,
+    'SELECT * FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND activo = 1 ORDER BY id DESC LIMIT 1',
+    ['emisora_id' => $emisoraId],
+  );
+
+  // La activacion manual de un skin liturgico siempre tiene prioridad sobre la automatica.
+  if ($manual && lvj_resolve_skin($manual) !== 'default') {
+    return ['row' => $manual, 'mode' => 'manual'];
+  }
+
+  $today = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
+  $candidates = lvj_optional_rows(
+    $pdo,
+    'SELECT * FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id ORDER BY id DESC',
+    ['emisora_id' => $emisoraId],
+  );
+
+  foreach ($candidates as $candidate) {
+    if (lvj_resolve_skin($candidate) === 'default') {
+      continue;
+    }
+    if (lvj_is_theme_in_schedule($candidate, $today)) {
+      return ['row' => $candidate, 'mode' => 'automatica'];
+    }
+  }
+
+  return ['row' => $manual, 'mode' => $manual ? 'manual' : 'default'];
 }
 
 try {
@@ -56,11 +118,9 @@ try {
   }
 
   $emisoraId = (int) $base['id'];
-  $appearance = lvj_optional_first(
-    $pdo,
-    'SELECT * FROM lvj_cfg_apariencia WHERE emisora_id = :emisora_id AND activo = 1 ORDER BY id DESC LIMIT 1',
-    ['emisora_id' => $emisoraId],
-  );
+  $resolvedAppearance = lvj_resolve_active_appearance($pdo, $emisoraId);
+  $appearance = $resolvedAppearance['row'];
+  $activationMode = $resolvedAppearance['mode'];
 
   $socialRows = lvj_optional_rows(
     $pdo,
@@ -153,9 +213,16 @@ try {
     'tipografia_texto' => lvj_text($appearance, 'tipografia_texto'),
     'modo' => lvj_text($appearance, 'modo'),
     'skin' => lvj_resolve_skin($appearance),
+    'skin_activacion_modo' => $activationMode,
     'hero_imagen_url' => lvj_text($appearance, 'hero_imagen_url'),
     'corona_imagen_url' => lvj_text($appearance, 'corona_imagen_url'),
     'banner_imagen_url' => lvj_text($appearance, 'banner_imagen_url'),
+    'hero_carrusel_urls' => lvj_text($appearance, 'hero_carrusel_urls'),
+    'texto_biblico' => lvj_text($appearance, 'texto_biblico'),
+    'referencia_biblica' => lvj_text($appearance, 'referencia_biblica'),
+    'activacion_automatica' => lvj_bool($appearance['activacion_automatica'] ?? null, false),
+    'fecha_inicio' => lvj_text($appearance, 'fecha_inicio'),
+    'fecha_fin' => lvj_text($appearance, 'fecha_fin'),
   ]);
 } catch (Throwable $error) {
   lvj_json_response([

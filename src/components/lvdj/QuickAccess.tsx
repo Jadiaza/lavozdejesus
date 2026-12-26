@@ -93,22 +93,23 @@ const getVisibleItems = (compact: boolean) =>
     : items;
 
 export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
-  const { isAdviento } = useAppTheme();
+  const { isAdviento, isNavidad } = useAppTheme();
+  const isSeasonal = isAdviento || isNavidad;
 
   return (
     <div>
-      {isAdviento ? (
+      {isSeasonal ? (
         <div className="mb-3 flex items-center gap-3 px-1">
           <span
             aria-hidden="true"
-            className="h-px flex-1 bg-gradient-to-r from-transparent via-[#E6C260]/55 to-[#E6C260]/85"
+            className="h-px flex-1 bg-gradient-to-r from-transparent via-[#E8BC55]/55 to-[#E8BC55]/85"
           />
           <span className="text-[11px] font-bold uppercase tracking-[0.26em] text-white">
             Accesos R&aacute;pidos
           </span>
           <span
             aria-hidden="true"
-            className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E6C260]/55 to-[#E6C260]/85"
+            className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E8BC55]/55 to-[#E8BC55]/85"
           />
         </div>
       ) : (
@@ -123,11 +124,13 @@ export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
         }`}
       >
         {getVisibleItems(compact).map((item) => {
-          const className = isAdviento
-            ? "lvj-adviento-quick-card group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl p-1.5 transition active:scale-95"
-            : "group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border p-1.5 transition active:scale-95";
+          const className = isNavidad
+            ? "lvj-navidad-quick-card group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl p-1.5 transition active:scale-95"
+            : isAdviento
+              ? "lvj-adviento-quick-card group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl p-1.5 transition active:scale-95"
+              : "group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border p-1.5 transition active:scale-95";
 
-          const subtitle = isAdviento
+          const subtitle = isSeasonal
             ? item.adventSubtitle ?? item.compactSubtitle
             : item.compactSubtitle;
 
@@ -142,7 +145,7 @@ export const QuickAccess = ({ compact = false }: { compact?: boolean }) => {
               <span
                 aria-hidden="true"
                 className={`lvj-theme-icon-mask pointer-events-none relative ${
-                  isAdviento
+                  isSeasonal
                     ? "h-8 w-8 min-[360px]:h-9 min-[360px]:w-9 min-[380px]:h-10 min-[380px]:w-10"
                     : "h-11 w-11"
                 }`}

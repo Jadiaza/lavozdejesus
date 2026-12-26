@@ -2600,6 +2600,29 @@ textarea::placeholder {
   color: rgba(62, 28, 97, 0.8);
 }
 
+.theme-card-preview.is-skin-navidad,
+.theme-phone-preview.is-skin-navidad {
+  background:
+    radial-gradient(circle at 72% 16%, rgba(255, 217, 120, 0.24), transparent 36%),
+    radial-gradient(circle at 22% 42%, rgba(16, 47, 85, 0.55), transparent 52%),
+    linear-gradient(165deg, #06152c 0%, #09264a 58%, #06152c 100%);
+}
+
+.theme-card-row.is-navidad-capilla,
+.theme-phone-card.is-navidad-capilla {
+  border-color: rgba(232, 188, 85, 0.82);
+  background: linear-gradient(135deg, #fffaf0, #f5e6bd);
+  color: #09264a;
+}
+
+.theme-card-row.is-navidad-capilla span {
+  background: rgba(9, 38, 74, 0.35);
+}
+
+.theme-phone-card.is-navidad-capilla small {
+  color: rgba(9, 38, 74, 0.82);
+}
+
 .theme-emitter-filter select {
   min-height: 40px;
   border: 1px solid rgba(15, 23, 42, 0.14);

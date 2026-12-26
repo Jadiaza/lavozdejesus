@@ -42,12 +42,17 @@ const boolValue = (value: unknown, fallback = false) => {
 const resolveSkin = (appearance: DbRow | null | undefined) => {
   const explicitSkin = text(appearance, "skin").toLowerCase();
   if (explicitSkin) {
-    return explicitSkin === "adviento" ? "adviento" : "default";
+    if (explicitSkin === "adviento") return "adviento";
+    if (explicitSkin === "navidad") return "navidad";
+    return "default";
   }
 
   const themeName = text(appearance, "nombre_tema").toLowerCase();
   if (themeName.includes("adviento")) {
     return "adviento";
+  }
+  if (themeName.includes("navidad")) {
+    return "navidad";
   }
 
   return "default";

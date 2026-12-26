@@ -51,7 +51,8 @@ export const BottomNav = ({
 }: {
   activeLabel?: string;
 }) => {
-  const { isAdviento } = useAppTheme();
+  const { isAdviento, isNavidad } = useAppTheme();
+  const isSeasonal = isAdviento || isNavidad;
   const usesCapillaNav = activeLabel === "Capilla" || activeLabel === "Biblia";
   const items = activeLabel === "Podcast"
     ? podcastItems
@@ -67,12 +68,14 @@ export const BottomNav = ({
       <div className="mx-auto w-full max-w-[430px] md:max-w-2xl">
         <div
           className={
-            isAdviento
-              ? "lvj-adviento-nav rounded-t-[20px] border-x border-t border-[#E0BA5C]/40 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
-              : "border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
+            isNavidad
+              ? "lvj-navidad-nav rounded-t-[20px] border-x border-t border-[#E8BC55]/45 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
+              : isAdviento
+                ? "lvj-adviento-nav rounded-t-[20px] border-x border-t border-[#E0BA5C]/40 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
+                : "border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"
           }
           style={
-            isAdviento
+            isSeasonal
               ? undefined
               : {
                   backgroundColor: "color-mix(in srgb, var(--lvj-nav-bg) 92%, transparent)",
@@ -98,35 +101,45 @@ export const BottomNav = ({
                 >
                   <item.icon
                     className={`h-5 w-5 ${
-                      isAdviento
+                      isNavidad
                         ? `max-md:h-[22px] max-md:w-[22px] ${
-                            active ? "text-[#F0CF7B]" : "text-white"
+                            active ? "text-[#FFD978]" : "text-white"
                           }`
-                        : active
-                          ? "text-[var(--lvj-nav-icon-active)]"
-                          : "text-[var(--lvj-nav-icon-inactive)]"
+                        : isAdviento
+                          ? `max-md:h-[22px] max-md:w-[22px] ${
+                              active ? "text-[#F0CF7B]" : "text-white"
+                            }`
+                          : active
+                            ? "text-[var(--lvj-nav-icon-active)]"
+                            : "text-[var(--lvj-nav-icon-inactive)]"
                     }`}
                     strokeWidth={active ? 2.1 : 1.7}
                   />
                   <span
                     className={`text-[10px] ${
-                      isAdviento
+                      isNavidad
                         ? active
-                          ? "font-medium text-[#F0CF7B]"
+                          ? "font-medium text-[#FFD978]"
                           : "text-white/95"
-                        : active
-                          ? "font-medium text-[var(--lvj-nav-text-active)]"
-                          : "text-[var(--lvj-nav-text-inactive)]"
+                        : isAdviento
+                          ? active
+                            ? "font-medium text-[#F0CF7B]"
+                            : "text-white/95"
+                          : active
+                            ? "font-medium text-[var(--lvj-nav-text-active)]"
+                            : "text-[var(--lvj-nav-text-inactive)]"
                     }`}
                   >
-                    {isAdviento ? item.displayLabel : item.label}
+                    {isSeasonal ? item.displayLabel : item.label}
                   </span>
                   {active && (
                     <span
                       className={`h-0.5 w-6 rounded-full ${
-                        isAdviento
-                          ? "max-md:h-[3px] max-md:w-7 bg-[#F0CF7B]"
-                          : "bg-[var(--lvj-nav-indicator)]"
+                        isNavidad
+                          ? "max-md:h-[3px] max-md:w-7 bg-[#FFD978]"
+                          : isAdviento
+                            ? "max-md:h-[3px] max-md:w-7 bg-[#F0CF7B]"
+                            : "bg-[var(--lvj-nav-indicator)]"
                       }`}
                     />
                   )}

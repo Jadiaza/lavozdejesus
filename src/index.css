@@ -1589,3 +1589,58 @@
   border-top: 1px solid rgb(224 186 92 / 0.42);
   box-shadow: 0 -10px 28px rgb(8 2 16 / 0.45);
 }
+
+/* ==========================================================================
+   SKIN DE TEMPORADA: NAVIDAD
+   ========================================================================== */
+.lvj-navidad-page {
+  background:
+    radial-gradient(circle at 50% 14%, rgb(26 74 136 / 0.28), transparent 48%),
+    radial-gradient(circle at 18% 68%, rgb(16 47 85 / 0.34), transparent 52%),
+    linear-gradient(180deg, #06152c 0%, #09264a 46%, #06152c 100%);
+  color: #ffffff;
+}
+
+.lvj-navidad-script {
+  font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.lvj-navidad-capilla-card {
+  background: linear-gradient(135deg, #fff8e2 0%, #f5e2a4 55%, #e8cb73 100%);
+  border: 1.5px solid rgb(232 188 85 / 0.92);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 18px 40px rgb(3 10 24 / 0.58);
+}
+
+.lvj-navidad-quick-card {
+  background:
+    radial-gradient(circle at 50% 24%, rgb(29 86 156 / 0.42), transparent 68%),
+    linear-gradient(165deg, rgb(16 52 96 / 0.94) 0%, rgb(8 34 68 / 0.97) 100%);
+  border: 1px solid rgb(232 188 85 / 0.58);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 10px 24px rgb(4 12 28 / 0.48);
+}
+
+.lvj-navidad-quick-card:hover {
+  border-color: rgb(255 217 120 / 0.82);
+}
+
+.lvj-navidad-banner {
+  background:
+    radial-gradient(circle at 20% 50%, rgb(232 188 85 / 0.16), transparent 45%),
+    linear-gradient(135deg, #102f55 0%, #09264a 55%, #06152c 100%);
+  border: 1px solid rgb(232 188 85 / 0.52);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 14px 34px rgb(3 10 24 / 0.55);
+}
+
+.lvj-navidad-nav {
+  background: linear-gradient(180deg, rgb(9 38 74 / 0.95) 0%, rgb(6 21 44 / 0.98) 100%);
+  border-top: 1px solid rgb(232 188 85 / 0.44);
+  box-shadow: 0 -10px 28px rgb(3 10 24 / 0.5);
+}

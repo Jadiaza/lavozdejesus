@@ -20,23 +20,32 @@ import { BottomNav } from "./BottomNav";
 import { GospelCard } from "./GospelCard";
 import { Logo } from "./Logo";
 import { QuickAccess } from "./QuickAccess";
+import navidadRama from "@/assets/navidad/rama.png";
 
-const MobileHomeAdFallback = ({ isAdviento }: { isAdviento: boolean }) => (
+const MobileHomeAdFallback = ({
+  isAdviento,
+  isNavidad = false,
+}: {
+  isAdviento: boolean;
+  isNavidad?: boolean;
+}) => (
   <div
     className={
-      isAdviento
-        ? "lvj-adviento-quick-card relative min-h-[104px] overflow-hidden rounded-2xl px-4 py-4"
-        : "relative min-h-[104px] overflow-hidden rounded-2xl border border-gold/35 bg-navy/75 px-4 py-4 shadow-deep"
+      isNavidad
+        ? "lvj-navidad-quick-card relative min-h-[104px] overflow-hidden rounded-2xl px-4 py-4"
+        : isAdviento
+          ? "lvj-adviento-quick-card relative min-h-[104px] overflow-hidden rounded-2xl px-4 py-4"
+          : "relative min-h-[104px] overflow-hidden rounded-2xl border border-gold/35 bg-navy/75 px-4 py-4 shadow-deep"
     }
   >
-    {!isAdviento && (
+    {!isAdviento && !isNavidad && (
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_20%,rgba(246,197,74,0.22),transparent_34%),linear-gradient(135deg,rgba(6,24,38,0.96),rgba(4,10,20,0.9))]" />
     )}
     <div className="relative z-10 flex h-full items-center justify-between gap-4">
       <div className="min-w-0">
         <div
           className={`text-[0.68rem] font-extrabold uppercase tracking-[0.22em] ${
-            isAdviento ? "text-[#F2D27A]" : "text-gold/90"
+            isNavidad ? "text-[#FFD978]" : isAdviento ? "text-[#F2D27A]" : "text-gold/90"
           }`}
         >
           Espacio publicitario
@@ -59,7 +68,13 @@ const MobileHomeAdFallback = ({ isAdviento }: { isAdviento: boolean }) => (
   </div>
 );
 
-const MobileHomeAd = ({ isAdviento }: { isAdviento: boolean }) => {
+const MobileHomeAd = ({
+  isAdviento = false,
+  isNavidad = false,
+}: {
+  isAdviento?: boolean;
+  isNavidad?: boolean;
+}) => {
   const [adsConfig, setAdsConfig] = useState({
     enabled: DEFAULT_APP_CONFIG.ads_enabled,
     clientId: DEFAULT_APP_CONFIG.adsense_client_id,
@@ -102,14 +117,148 @@ const MobileHomeAd = ({ isAdviento }: { isAdviento: boolean }) => {
         format="horizontal"
         fullWidthResponsive
         className="min-h-[104px] rounded-2xl border border-gold/35 bg-navy/75"
-        fallback={<MobileHomeAdFallback isAdviento={isAdviento} />}
+        fallback={<MobileHomeAdFallback isAdviento={isAdviento} isNavidad={isNavidad} />}
       />
     </aside>
   );
 };
 
 export const MobileHome = () => {
-  const { isAdviento, assets } = useAppTheme();
+  const { isAdviento, isNavidad, assets, bibleText, bibleReference } = useAppTheme();
+  const [navidadSlide, setNavidadSlide] = useState(0);
+  const navidadSlides = assets.carouselImages.length ? assets.carouselImages : [assets.heroImage];
+
+  useEffect(() => {
+    setNavidadSlide(0);
+  }, [navidadSlides.length]);
+
+  useEffect(() => {
+    if (!isNavidad || navidadSlides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setNavidadSlide((prev) => (prev + 1) % navidadSlides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [isNavidad, navidadSlides.length]);
+
+  if (isNavidad) {
+    const activeHero = navidadSlides[navidadSlide % navidadSlides.length] || assets.heroImage;
+    const verse = (bibleText || "El Verbo se hizo carne y habitó entre nosotros").trim();
+    const ref = (bibleReference || "Jn 1,14").trim();
+    const splitMatch = verse.match(/^(.*?)\s+(y\s+habit[oó].*)$/i);
+    const verseLine1 = splitMatch ? splitMatch[1] : verse;
+    const verseLine2 = splitMatch ? splitMatch[2] : "";
+
+    return (
+      <div className="lvj-navidad-page relative min-h-screen overflow-x-hidden text-white">
+        <main className="relative z-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <section className="relative aspect-[1200/980] min-h-[305px] max-h-[380px] w-full overflow-hidden">
+            <img
+              src={activeHero}
+              alt="Nacimiento de Jesús y Estrella de Belén"
+              className="block h-full w-full object-cover object-[28%_55%]"
+            />
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,21,44,0.38)_0%,rgba(6,21,44,0.12)_34%,transparent_56%,rgba(6,21,44,0.9)_100%),linear-gradient(90deg,transparent_0%,rgba(6,21,44,0.22)_56%,rgba(6,21,44,0.45)_100%)]"
+            />
+
+            <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.55rem,env(safe-area-inset-top))] min-[380px]:px-4">
+              <div className="relative flex shrink-0 items-center justify-center rounded-full shadow-[0_0_22px_rgba(232,188,85,0.45)]">
+                <img
+                  src={assets.logoImage}
+                  alt="La Voz de Jesús Radio"
+                  className="h-[76px] w-[76px] shrink-0 rounded-full object-contain min-[380px]:h-[84px] min-[380px]:w-[84px]"
+                />
+              </div>
+
+              <div className="flex min-w-0 flex-1 max-w-[62%] flex-col items-center pt-9 text-center min-[380px]:pt-11">
+                <h1 className="lvj-navidad-script text-[2.45rem] leading-[0.88] text-[#FFD978] drop-shadow-[0_2px_16px_rgba(232,188,85,0.55)] min-[380px]:text-[2.85rem]">
+                  Navidad
+                </h1>
+                <img
+                  src={navidadRama}
+                  alt=""
+                  aria-hidden="true"
+                  className="mt-0.5 h-6 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] min-[380px]:h-7"
+                />
+                <p className="mt-1 font-display text-[13px] font-medium leading-[1.25] text-white/95 drop-shadow-[0_1px_8px_rgba(3,10,24,0.95)] min-[380px]:text-[14.5px]">
+                  <span className="block">{verseLine1}</span>
+                  {verseLine2 ? <span className="block">{verseLine2}</span> : null}
+                </p>
+                <span className="mt-0.5 block font-display text-[12px] font-semibold text-[#FFD978] drop-shadow-[0_1px_8px_rgba(3,10,24,0.95)] min-[380px]:text-[13px]">
+                  ({ref})
+                </span>
+              </div>
+            </header>
+
+            {navidadSlides.length > 1 && (
+              <div className="absolute bottom-7 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+                {navidadSlides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setNavidadSlide(idx)}
+                    aria-label={`Ver imagen ${idx + 1} de Navidad`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === navidadSlide ? "w-5 bg-[#FFD978]" : "w-1.5 bg-white/45"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="relative z-10 -mt-5 px-4">
+            <Link
+              to="/capilla"
+              className="lvj-navidad-capilla-card group flex min-h-[78px] items-center gap-3 rounded-[18px] px-3 py-3 transition active:scale-[0.985] min-[360px]:min-h-[82px] min-[360px]:gap-3.5 min-[360px]:rounded-[20px] min-[360px]:px-3.5 min-[380px]:min-h-[88px] min-[380px]:gap-4 min-[380px]:px-4"
+              aria-label="Entrar a la Capilla Virtual"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E8BC55]/85 bg-[radial-gradient(circle_at_35%_30%,#102F55,#06152C)] shadow-[0_6px_18px_rgba(6,21,44,0.45)] min-[360px]:h-14 min-[360px]:w-14">
+                <span
+                  aria-hidden="true"
+                  className="lvj-theme-icon-mask h-8 w-8 min-[360px]:h-9 min-[360px]:w-9 min-[380px]:h-10 min-[380px]:w-10"
+                  style={{
+                    WebkitMaskImage: 'url("/icons/custodia.png")',
+                    maskImage: 'url("/icons/custodia.png")',
+                    backgroundColor: "#FFD978",
+                  }}
+                />
+              </span>
+
+              <span className="min-w-0 flex-1 overflow-hidden">
+                <span className="block truncate whitespace-nowrap text-[1.1rem] font-extrabold leading-tight tracking-tight text-[#09264A] min-[360px]:text-[1.18rem] min-[380px]:text-[1.28rem]">
+                  Capilla
+                </span>
+                <span className="mt-0.5 block truncate whitespace-nowrap text-[0.8rem] font-semibold leading-[1.15] text-[#102F55] min-[360px]:mt-1 min-[360px]:text-[0.86rem] min-[380px]:text-[0.92rem]">
+                  {"Adoraci\u00f3n 24/7"}
+                </span>
+              </span>
+
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#06152C,#09264A)] text-white shadow-[0_6px_14px_rgba(6,21,44,0.4)] transition group-active:scale-95 min-[360px]:h-10 min-[360px]:w-10 min-[380px]:h-11 min-[380px]:w-11">
+                <ChevronRight className="h-5 w-5 min-[360px]:h-6 min-[360px]:w-6" strokeWidth={3} />
+              </span>
+            </Link>
+          </section>
+
+          <section className="relative z-20 mt-5 px-4">
+            <QuickAccess compact />
+          </section>
+
+          <section className="mt-5 px-4">
+            <GospelCard />
+          </section>
+
+          <section className="mt-3 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+            <MobileHomeAd isNavidad />
+          </section>
+        </main>
+
+        <BottomNav />
+      </div>
+    );
+  }
 
   if (isAdviento) {
     return (
