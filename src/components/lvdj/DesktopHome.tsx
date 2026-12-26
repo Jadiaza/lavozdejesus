@@ -633,9 +633,9 @@ export const DesktopHome = () => {
               }`}
             >
               {isNavidad ? (
-                <div className="max-w-[540px] text-right">
+                <div className="ml-auto flex w-full max-w-[420px] flex-col items-center pr-1 text-center md:pr-2 xl:max-w-[460px] xl:pr-4">
                   <div className="relative inline-block">
-                    <AdvientoSparkle className="absolute -left-5 -top-1.5 h-4 w-4" />
+                    <AdvientoSparkle className="absolute -right-5 -top-1.5 h-4 w-4" />
                     <span className="block text-[11px] font-bold uppercase tracking-[0.28em] text-[#FFD978]">
                       Solemnidad de la Natividad
                     </span>
@@ -643,7 +643,7 @@ export const DesktopHome = () => {
                       Navidad
                     </h1>
                   </div>
-                  <p className="mt-3 ml-auto max-w-md font-display text-base leading-relaxed text-[#D9E2F0] md:text-[17px]">
+                  <p className="mt-3 max-w-md font-display text-base leading-relaxed text-[#D9E2F0] md:text-[17px]">
                     &laquo;{bibleText || "El Verbo se hizo carne y habitó entre nosotros"}&raquo;{" "}
                     <span className="font-semibold text-[#FFD978]">
                       ({bibleReference || "Jn 1,14"})
