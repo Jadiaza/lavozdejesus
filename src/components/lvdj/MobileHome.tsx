@@ -172,7 +172,7 @@ export const MobileHome = () => {
                 />
               </div>
 
-              <div className="ml-auto flex w-[54%] max-w-[215px] shrink-0 flex-col items-center pr-1 pt-9 text-center min-[380px]:pt-11 sm:w-[46%] sm:max-w-[250px]">
+              <div className="ml-auto flex w-[47%] max-w-[185px] shrink-0 flex-col items-center pt-9 text-center min-[380px]:max-w-[198px] min-[380px]:pt-11 sm:w-[40%] sm:max-w-[225px]">
                 <h1 className="lvj-navidad-script text-[2.45rem] leading-[0.88] text-[#FFD978] drop-shadow-[0_2px_16px_rgba(232,188,85,0.55)] min-[380px]:text-[2.85rem]">
                   Navidad
                 </h1>

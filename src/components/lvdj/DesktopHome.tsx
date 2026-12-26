@@ -633,7 +633,7 @@ export const DesktopHome = () => {
               }`}
             >
               {isNavidad ? (
-                <div className="ml-auto flex w-full max-w-[420px] flex-col items-center pr-1 text-center md:pr-2 xl:max-w-[460px] xl:pr-4">
+                <div className="ml-auto flex w-full max-w-[360px] flex-col items-center text-center xl:max-w-[400px]">
                   <div className="relative inline-block">
                     <AdvientoSparkle className="absolute -right-5 -top-1.5 h-4 w-4" />
                     <span className="block text-[11px] font-bold uppercase tracking-[0.28em] text-[#FFD978]">
