@@ -155,7 +155,7 @@ export const MobileHome = () => {
             <img
               src={activeHero}
               alt="Nacimiento de Jesús y Estrella de Belén"
-              className="block h-full w-full object-cover object-[28%_55%]"
+              className="block h-full w-full -translate-x-3 scale-[1.06] object-cover object-[48%_55%]"
             />
 
             <div
